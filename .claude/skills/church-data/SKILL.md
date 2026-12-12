@@ -57,8 +57,8 @@ npm run church -- find <교회명|id>
 
 ```bash
 npm run church -- add    --name= --region= --subRegion= --address= \
-                         [--pastor= --denomination= --phone= --homepage= --source-note=]
-npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= \
+                         [--pastor= --denomination= --phone= --homepage= --location-note= --source-note=]
+npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= --location-note= \
                                    --name= --subRegion= --region= --denomination= --note=]
 npm run church -- remove <검색어> --reason=
 npm run church -- notice <검색어> --message= [--contact-label= --contact-phone=]
@@ -67,6 +67,7 @@ npm run church -- notice <검색어> --message= [--contact-label= --contact-phon
 - `add`가 **동명 교회 가드**에 걸리면 멈춘다. 같은 교회를 다시 넣는 것이면 `add`가 아니라 `edit`이다. 이름만 같은 다른 교회가 확실할 때만 `--allow-duplicate`를 준다.
 - `add`가 **교단 미등록**을 경고하면 `data/denominations.json`에 행을 추가한다. **이름에 그 글자가 들어간다는 것만으로 계열에 넣지 않는다** — 그 파일의 `groupRule`을 따른다(이름으로 계열을 추정한 네 건이 전부 틀렸다).
 - `edit`의 `--note=`는 **덮어쓰지 않고 쌓인다** — 기존 메모 뒤에 `[날짜] 바뀐 값 — 메모`(바뀐 값은 CLI가 자동으로 적는다). 메모는 그 행의 **교정 근거 전체**라서, 덮어쓰면 남아 있는 다른 교정의 근거가 사라진다(합정동교회 행에서 실제로 사라졌다, 2026-10-17). 왜 고쳤는지만 짧게 적고 기존 메모를 다시 옮겨 쓰지 않는다. 정말 지워야 할 메모는 파일을 직접 고친다.
+- `--location-note=`는 **상세 화면 주소 아래에 공개되는 장소 안내**다 — 아래 "장소 안내" 절을 따른다.
 - `notice`의 `--contact-*`는 **제3자에게 전화를 보내는 일이다.** 노회·총회 사무국은 이 사이트의 공백을 대신 받아주기로 한 적이 없다. 교회 자체 연락처로 충분하면 비운다.
 
 ### 3. 반영 — 순서가 있다
@@ -141,6 +142,24 @@ npm run import:source -- --strict
 - **교회 소개문·담임목사 인사말·사진·로고 수집** — 창작 표현이라 저작권이 걸린다. 사실(주소·전화·예배시간)만 싣는다
 
 `data/` 아래에 민감정보가 쓰이려 하면 `PreToolUse` 훅이 막는다(`scripts/hooks/check-sensitive.mts`). 막혔다면 우회하지 말고 그 값이 정말 필요한지 다시 본다.
+
+---
+
+## 장소 안내 — `--location-note=` (2026-12-12)
+
+상가·아파트 단지 안처럼 **주소만으로는 찾기 어려울 때** 쓰는 사실 한 문장이다. 상세 화면 주소 바로 아래에 공개되고, 값이 없으면 줄 자체가 안 나온다. 바뀌면 `최종 수정` 날짜도 움직인다.
+
+```bash
+npm run church -- edit 높은뜻교회 --location-note="풍림상가 2층" --note="제보 #12"
+npm run church -- edit 높은뜻교회 --location-note=   # 지운다
+```
+
+- **자유 메모가 아니다.** 장소에 관한 사실만 쓴다 — `풍림상가 2층`, `단지 내 커뮤니티센터 2층`. 사람 이름·직함·전화번호·교회 소개는 쓰지 않는다(원본 CSV의 `비고`를 버린 이유가 그것이었다).
+- **40자까지.** 넘으면 CLI가 멈춘다.
+- **동·호수는 어떤 형식으로도 쓰지 않는다.** CLI와 `import:source`는 `103동 1502호`·`A동 302호` 형식과 전화번호를 막는다(import는 경고하고 싣지 않는다) — `103-1502`·`103동 1502`처럼 동·호 글자가 빠진 형식은 **못 막으니 사람이 지킨다.** 가정에서 모이면 주소는 단지까지만 두고 장소 안내는 `가정에서 모입니다. 방문 전 연락 바랍니다`처럼 쓴다. 교회 연락처가 화면에 있으니 찾아오려는 사람은 그 번호로 확인한다.
+- **제보로 받았으면 공용 시설(상가·커뮤니티센터)인지 가정인지 먼저 확인한다.** 모르면 사용자에게 묻는다.
+- ⚠️ **`edit`에서 빈 값은 "지움"이다 — 다른 칸과 다르다.** 다른 칸은 빈 값이 "교정 해제(원본으로)"지만 장소 안내는 CSV 원본이 없는 필드라 그렇게 두면 등록 때 넣은 값을 지울 수 없다. 관리 화면 수정 탭도 같다(칸을 비우면 지운다).
+- 저장 위치: 등록은 `additions.json`의 `locationNote`, 수정은 `address-fixes.json`의 `locationNoteCorrected`(조회용 id 키 — 개명해도 끊기지 않는다).
 
 ---
 

@@ -36,6 +36,7 @@ describe("stampUpdatedDates", () => {
     ["pastor", { pastor: "이목사" }],
     ["homepage", { homepage: "https://example.org" }],
     ["denomination", { denomination: "합신" }],
+    ["locationNote", { locationNote: "풍림상가 2층" }],
   ])("사실 필드 %s가 바뀌면 오늘 날짜를 받는다", (_field, change) => {
     expect(stampUpdatedDates([church()], [church(change)], ledger, TODAY)).toEqual({
       "언약교회-하남시": TODAY,
@@ -57,6 +58,11 @@ describe("stampUpdatedDates", () => {
       notice: { message: "주소를 확인하지 못했습니다." },
     });
     expect(stampUpdatedDates([church()], [after], ledger, TODAY)).toEqual(ledger);
+  });
+
+  // 장소 안내를 사실 필드에 넣은 날(2026-12-12) 모든 교회의 날짜가 한꺼번에 움직이면 안 된다
+  it("장소 안내가 없다가 계속 없으면 날짜가 그대로다", () => {
+    expect(stampUpdatedDates([church()], [church({ locationNote: "" })], ledger, TODAY)).toEqual(ledger);
   });
 
   it("없는 값과 빈 문자열은 같은 값으로 본다", () => {

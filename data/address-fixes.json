@@ -9,6 +9,7 @@
     "subRegionCorrected": "교회가 다른 시군구로 이전했을 때만. nameCorrected와 마찬가지로 출력 id가 바뀐다",
     "regionCorrected": "교회가 다른 시도로 이전했을 때만. **이 값을 빼먹으면 normalize:addresses가 regionMismatch로 판정해 주소와 좌표가 아예 반영되지 않는다.** id에는 영향이 없지만 지역 필터가 어긋난다",
     "denominationCorrected": "소속 교단이 바뀌었거나 원본에 교단이 비어 있을 때만. **배지가 아니라 data/denominations.json에 있는 원본 표기(raw)다** — 배지·묶음은 판정표가 이 값으로 정한다. 판정표에 없는 값은 npm run church -- edit --denomination=이 받지 않는다. id에는 영향이 없다",
+    "locationNoteCorrected": "상세 화면 주소 아래에 공개되는 장소 안내(예: `풍림상가 2층`). 장소에 관한 사실 한 문장, 40자까지, **동·호수 금지**. **다른 칸과 달리 빈 문자열은 교정 해제가 아니라 지움이다** — 원본이 없는 필드라서다. npm run church -- edit --location-note=가 쓴다",
     "phoneHint": "원본 전화번호 — 검색용 참고값이며 수정해도 반영되지 않는다",
     "pastorHint": "원본 담임목사 — 참고값",
     "homepageHint": "원본 홈페이지 — 참고값",
@@ -543,6 +544,12 @@
       "homepageHint": "",
       "homepageCorrected": "https://www.mareca.org",
       "note": "[2026-11-02] 홈페이지: (없음) → https://www.mareca.org — 홈페이지 주소가 별도 없어서 교회 정체성을 나타내주는 총회 홈페이지 추가"
+    },
+    {
+      "id": "높은뜻교회-성북구",
+      "church": "높은뜻교회",
+      "locationNoteCorrected": "풍림상가 2층",
+      "note": "[2026-12-13] 장소 안내: (없음) → 풍림상가 2층 — 원본 주소의 상가 층수가 도로명 정규화로 사라져 장소 안내로 되살림"
     }
   ]
 }

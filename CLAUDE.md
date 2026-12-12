@@ -84,6 +84,7 @@ npm run church -- find <검색어>    # 대상 확인. 출력 id와 조회용 id
 npm run church -- add ...          # 신규 등록 → data/additions.json
 npm run church -- edit <검색어> ...  # 수정 → data/address-fixes.json
 npm run church -- edit <검색어> --denomination=<판정표 raw>  # 교단 변경 — 판정표에 있는 원본 표기만 받는다
+npm run church -- edit <검색어> --location-note=<문장>  # 장소 안내(상세 주소 아래 공개) — 40자·동호수 금지, 빈 값은 지움
 npm run church -- remove <검색어> --reason=  # 삭제 요청 → data/excluded.json
 npm run church -- notice <검색어> --message= # 알려진 한계 안내 → data/notices.json
 npm run issues                     # GitHub Issues 제보 조회 (읽기 전용)
@@ -330,7 +331,7 @@ alert-dialog(8.1KB) → dialog(79KB) → floating-ui-react(446KB)
 ### 수집 범위
 
 - 지역: 대한민국 국내 교회
-- 신학적 범위: 좁은 개혁주의 — 개혁신앙을 명확히 표방하는 교단·독립개혁교회 중심 (예장 고신, 예장 합신, 독립개신교회, 독립개혁장로회, 개혁교회 계열, 한국 내 OPC/PCA 계열). 합동·백석·대신 포함 여부는 미결정.
+- 신학적 범위: 좁은 개혁주의 — 개혁신앙을 명확히 표방하는 교단·독립개혁교회 중심 (예장 고신, 예장 합신, 독립개신교회, 독립개혁장로회, 개혁교회 계열, 한국 내 OPC/PCA 계열). **합동·백석·대신은 받는다 (2026-12-12 확정).** 합동(2026-09-18 제주동신교회부터 원본 이후 14건)과 대신(2026-09-26 회복의교회부터 2건)은 이미 등록해 와 사실상 받고 있던 것을 결정으로 적었고, 백석은 광진교회를 판정 요청서로 등록하며 정했다.
 
 ### 수집 필드
 
@@ -473,7 +474,6 @@ alert-dialog(8.1KB) → dialog(79KB) → floating-ui-react(446KB)
 
 - Kakao 로컬 API 결과의 저장·재배포 가능 여부 (약관 확인 필요)
 - 갱신 주기 및 스케줄 자동화(GitHub Actions) 여부
-- 합동·백석·대신 포함 여부
 
 ---
 

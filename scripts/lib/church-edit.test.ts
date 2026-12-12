@@ -20,6 +20,7 @@ import {
   serialize,
   upsertFix,
   upsertNotice,
+  validateLocationNote,
 } from "./church-edit.mts";
 import type { SourceRow } from "./source.mts";
 
@@ -35,6 +36,7 @@ const row = (over: Partial<SourceRow> = {}): SourceRow => ({
   phone: "02-428-3578",
   homepage: "http://www.cvtchurch.org/",
   homepageCorrected: "",
+  locationNote: "",
   fixed: {
     address: false,
     phone: false,
@@ -44,6 +46,7 @@ const row = (over: Partial<SourceRow> = {}): SourceRow => ({
     subRegion: false,
     region: false,
     denomination: false,
+    locationNote: false,
   },
   ...over,
 });
@@ -114,6 +117,15 @@ describe("upsertFix", () => {
       regionCorrected: "서울",
     });
     expect(Object.keys(out.fixes[1])).toEqual(["id", "regionCorrected", "denominationCorrected", "note"]);
+  });
+
+  it("장소 안내 교정은 교단 교정 뒤, 메모 앞에 놓인다", () => {
+    const out = upsertFix(doc(), "사랑교회-서초구", {
+      note: "제보",
+      locationNoteCorrected: "상가 2층",
+      denominationCorrected: "고신",
+    });
+    expect(Object.keys(out.fixes[1])).toEqual(["id", "denominationCorrected", "locationNoteCorrected", "note"]);
   });
 
   it("기존 행은 키 순서를 그대로 두고 값만 덮는다", () => {
@@ -237,6 +249,18 @@ describe("describeFixChanges", () => {
     ]);
   });
 
+  // 장소 안내는 빈 값이 "원본으로"가 아니라 "지움"이다 (source.mts SourceRow.locationNote)
+  it("장소 안내는 넣기·바꾸기·지우기를 적고, 원본 복귀로 적지 않는다", () => {
+    expect(describeFixChanges({ locationNoteCorrected: "풍림상가 2층" }, row(), original)).toEqual([
+      "장소 안내: (없음) → 풍림상가 2층",
+    ]);
+    expect(describeFixChanges({ locationNoteCorrected: "" }, row({ locationNote: "상가 2층" }), original)).toEqual([
+      "장소 안내: 상가 2층 → (지움)",
+    ]);
+    // 이미 없는데 지우면 바뀐 것이 없다
+    expect(describeFixChanges({ locationNoteCorrected: "" }, row(), original)).toEqual([]);
+  });
+
   it("메모·참고 칸은 바뀐 값으로 치지 않는다", () => {
     expect(describeFixChanges({ note: "x", church: "언약교회", phoneHint: "02" }, row(), original)).toEqual([]);
   });
@@ -334,5 +358,58 @@ describe("idChangeChecklist", () => {
 describe("serialize", () => {
   it("들여쓰기 2에 끝 개행 — 기존 데이터 파일과 같은 모양이다", () => {
     expect(serialize({ a: 1 })).toBe('{\n  "a": 1\n}\n');
+  });
+});
+
+describe("validateLocationNote", () => {
+  it("장소에 관한 짧은 문장은 통과한다", () => {
+    expect(validateLocationNote("풍림상가 2층")).toBeNull();
+    expect(validateLocationNote("단지 내 커뮤니티센터 2층")).toBeNull();
+    // 동이 없는 호수는 상가 점포일 수 있어 받는다
+    expect(validateLocationNote("상가 205호")).toBeNull();
+  });
+
+  it("빈 값은 지움이라 통과한다", () => {
+    expect(validateLocationNote("")).toBeNull();
+    expect(validateLocationNote("   ")).toBeNull();
+  });
+
+  it("40자까지 받고 41자부터 거절한다 — 앞뒤 공백은 세지 않는다", () => {
+    expect(validateLocationNote("가".repeat(40))).toBeNull();
+    expect(validateLocationNote(` ${"가".repeat(40)} `)).toBeNull();
+    expect(validateLocationNote("가".repeat(41))).toMatch(/41자/);
+  });
+
+  it("아파트 세대 주소 형식(N동 N호)은 거절한다", () => {
+    expect(validateLocationNote("103동 1502호에서 모입니다")).toMatch(/동·호수/);
+    expect(validateLocationNote("103 동 1502 호")).toMatch(/동·호수/);
+    expect(validateLocationNote("103동1502호")).toMatch(/동·호수/);
+  });
+
+  it("글자 동(A동·가동)도 세대 주소로 본다", () => {
+    expect(validateLocationNote("A동 302호")).toMatch(/동·호수/);
+    expect(validateLocationNote("B동 1203호 가정")).toMatch(/동·호수/);
+    expect(validateLocationNote("가동 101호")).toMatch(/동·호수/);
+  });
+
+  // 행정동 이름의 숫자 + 지하철 노선이 "2동 3호"로 읽히던 오탐 (2026-12-13 리뷰)
+  it("지하철 노선(N호선)은 세대 주소가 아니다", () => {
+    expect(validateLocationNote("신림2동 3호선 역 앞")).toBeNull();
+    expect(validateLocationNote("역삼1동 2호선 출구 앞 상가 3층")).toBeNull();
+  });
+
+  it("전화번호는 받지 않는다 — 연락처는 따로 있다", () => {
+    expect(validateLocationNote("상가 2층, 문의 010-1234-5678")).toMatch(/전화번호/);
+    expect(validateLocationNote("0507-1328-0319로 연락")).toMatch(/전화번호/);
+    expect(validateLocationNote("02 923 0419")).toMatch(/전화번호/);
+    expect(validateLocationNote("풍림상가 2층 201호")).toBeNull();
+  });
+
+  // ⚠️ 못 막는 형식이다 — `103-1502`처럼 동·호 글자 없는 세대 주소. 운영 규칙(church-data 스킬)으로 막는다.
+  // 막으려 들면 `2-3층`·`B1-2` 같은 정상 문장까지 걸린다.
+  it("동·호 글자가 없는 형식은 검사하지 않는다(운영 규칙 몫)", () => {
+    expect(validateLocationNote("103-1502")).toBeNull();
+    // "호" 없는 `103동 1502`도 못 막는다 — `3동 1500m` 같은 정상 문장까지 걸린다
+    expect(validateLocationNote("103동 1502")).toBeNull();
   });
 });

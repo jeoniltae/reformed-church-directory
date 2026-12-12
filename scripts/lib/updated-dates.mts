@@ -6,7 +6,8 @@
 
 import type { Church } from "../../src/types/church.ts";
 
-const FACT_FIELDS = ["name", "address", "phone", "pastor", "homepage", "denomination"] as const;
+// locationNote는 2026-12-12에 넣었다 — 방문자가 보고 찾아가는 사실이라 바뀌면 날짜도 움직여야 한다
+const FACT_FIELDS = ["name", "address", "phone", "pastor", "homepage", "denomination", "locationNote"] as const;
 
 function factsChanged(before: Church, after: Church): boolean {
   return FACT_FIELDS.some((field) => (before[field] ?? "") !== (after[field] ?? ""));

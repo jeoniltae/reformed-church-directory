@@ -47,6 +47,12 @@ export type SourceRow = {
   homepage: string;
   /** 이전한 홈페이지 주소. 있으면 원본 대신 이 값을 싣는다 */
   homepageCorrected: string;
+  /**
+   * 장소 안내 — 장소에 관한 사실 한 문장. 없으면 빈 문자열.
+   * **다른 칸과 교정 규칙이 다르다** — 교정 키가 있으면 빈 값이라도 이긴다(= 지움). CSV 원본이 없는
+   * 필드라 "원본으로 돌아가기"가 쓸모없고, 그렇게 두면 등록 때 넣은 값을 지울 방법이 없다.
+   */
+  locationNote: string;
   /** 사람이 교정한 항목 (반영 건수 집계용) */
   fixed: {
     address: boolean;
@@ -57,6 +63,7 @@ export type SourceRow = {
     subRegion: boolean;
     region: boolean;
     denomination: boolean;
+    locationNote: boolean;
   };
 };
 
@@ -73,6 +80,8 @@ export type AdditionRow = {
   phone: string;
   address: string;
   homepage?: string;
+  /** 장소 안내 (선택) */
+  locationNote?: string;
 };
 
 export type Fix = {
@@ -87,6 +96,8 @@ export type Fix = {
   regionCorrected?: string;
   /** 판정표에 있는 원본 표기(raw). 배지가 아니다 — 배지·묶음은 판정표가 정한다 */
   denominationCorrected?: string;
+  /** 장소 안내. **빈 문자열은 교정 해제가 아니라 지움이다** (SourceRow.locationNote) */
+  locationNoteCorrected?: string;
 };
 
 /** CSV 행과 additions 행을 같은 모양으로 맞춘 중간 표현. 출처를 구분하지 않는다 */
@@ -99,6 +110,7 @@ type RawRecord = {
   denomination: string;
   phone: string;
   homepage: string;
+  locationNote: string;
 };
 
 export function parseCsv(text: string): string[][] {
@@ -170,6 +182,7 @@ export function buildRows(input: {
       denomination: at(row, "교단"),
       phone: at(row, "전화번호"),
       homepage: at(row, "홈페이지"),
+      locationNote: "",
     })),
     // **신규 등록은 CSV 행 뒤에 붙인다.** 앞에 끼우면 이름이 겹칠 때 -2가
     // 기존 교회 쪽에 붙어 이미 색인된 상세 URL이 통째로 바뀐다.
@@ -182,6 +195,7 @@ export function buildRows(input: {
       denomination: trim(a.denomination),
       phone: trim(a.phone),
       homepage: trim(a.homepage),
+      locationNote: trim(a.locationNote),
     })),
   ];
 
@@ -201,6 +215,8 @@ export function buildRows(input: {
     const fixedSubRegion = fixOf(lookupId, "subRegionCorrected");
     const fixedRegion = fixOf(lookupId, "regionCorrected");
     const fixedDenomination = fixOf(lookupId, "denominationCorrected");
+    // fixOf를 쓰지 않는다 — 빈 값을 버려서 "지움"이 먹지 않는다 (SourceRow.locationNote)
+    const fixedLocationNote = fixes.get(lookupId)?.locationNoteCorrected;
 
     // 교회를 식별하는 값이 바뀌면 id도 따라 바뀐다. URL과 geocode 키가 함께 움직인다.
     const id =
@@ -220,6 +236,7 @@ export function buildRows(input: {
       phone: fixedPhone ?? rec.phone,
       homepage: rec.homepage,
       homepageCorrected: fixedHomepage ?? "",
+      locationNote: fixedLocationNote !== undefined ? fixedLocationNote.trim() : rec.locationNote,
       fixed: {
         address: Boolean(fixedAddress),
         phone: Boolean(fixedPhone),
@@ -229,6 +246,7 @@ export function buildRows(input: {
         subRegion: Boolean(fixedSubRegion),
         region: Boolean(fixedRegion),
         denomination: Boolean(fixedDenomination),
+        locationNote: fixedLocationNote !== undefined,
       },
     };
   });

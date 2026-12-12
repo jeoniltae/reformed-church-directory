@@ -13,6 +13,7 @@ import {
   normalizeDenomination,
   syncChurchLists,
 } from "./lib/denominations.mts";
+import { validateLocationNote } from "./lib/church-edit.mts";
 import { todayInSeoul } from "./lib/date.mts";
 import { readSource } from "./lib/source.mts";
 import { stampUpdatedDates } from "./lib/updated-dates.mts";
@@ -96,6 +97,7 @@ const fixedCount = {
   subRegion: 0,
   region: 0,
   denomination: 0,
+  locationNote: 0,
 };
 let droppedLinks = 0;
 let normalizedAddresses = 0;
@@ -120,6 +122,7 @@ for (const row of rows) {
   if (row.fixed.subRegion) fixedCount.subRegion++;
   if (row.fixed.region) fixedCount.region++;
   if (row.fixed.denomination) fixedCount.denomination++;
+  if (row.fixed.locationNote) fixedCount.locationNote++;
 
   // 조회는 rawAddress로 했다. 그 사이 주소가 바뀌었으면 낡은 결과로 덮어쓰지 않는다.
   let address = row.rawAddress;
@@ -198,6 +201,14 @@ for (const row of rows) {
   if (row.homepageCorrected) {
     church.homepage = normalizeUrl(row.homepageCorrected);
   }
+  // 빈 값이면 키를 넣지 않는다 — 상세 화면이 빈 줄을 그리지 않고, 최종 수정 비교도 흔들리지 않는다.
+  // CLI와 같은 검사를 여기서 다시 한다 — 파일을 손으로 고치면 CLI를 건너뛴다. 걸리면 **싣지 않는다**:
+  // 세대 주소는 한 번 배포되면 git 이력에서 지울 수 없다 (2026-12-13 리뷰)
+  if (row.locationNote) {
+    const locationError = validateLocationNote(row.locationNote);
+    if (locationError) warnings.push(`장소 안내를 싣지 않았다 → ${row.name}: ${locationError}`);
+    else church.locationNote = row.locationNote;
+  }
   // 안내는 맨 뒤에 얹는다 — 위에서 채운 값들을 두고 "이건 확인 못 했다"고 말하는 층이다
   const notice = notices.get(row.id);
   if (notice) {
@@ -255,7 +266,7 @@ console.log(
   `죽은 링크로 비운 homepage: ${droppedLinks}건 (등록 ${deadLinks.size}건, ${DEAD_LINKS})`,
 );
 console.log(
-  `사람이 교정한 값: 주소 ${fixedCount.address} · 전화 ${fixedCount.phone} · 담임목사 ${fixedCount.pastor} · 홈페이지 ${fixedCount.homepage} · 교회명 ${fixedCount.name} · 시도 ${fixedCount.region} · 시군구 ${fixedCount.subRegion} · 교단 ${fixedCount.denomination}`,
+  `사람이 교정한 값: 주소 ${fixedCount.address} · 전화 ${fixedCount.phone} · 담임목사 ${fixedCount.pastor} · 홈페이지 ${fixedCount.homepage} · 교회명 ${fixedCount.name} · 시도 ${fixedCount.region} · 시군구 ${fixedCount.subRegion} · 교단 ${fixedCount.denomination} · 장소 안내 ${fixedCount.locationNote}`,
 );
 console.log(
   `도로명주소로 정규화: ${normalizedAddresses}건 / ${geocode.size}건 조회  (${GEOCODE})`,

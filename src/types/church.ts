@@ -20,6 +20,11 @@ export interface Church {
   denominationGroup?: string;
   phone?: string;
   homepage?: string;
+  /**
+   * 장소 안내 — 주소만으로 찾기 어려울 때의 사실 한 문장(예: `풍림상가 2층`). 최대 40자.
+   * 값이 없으면 키 자체가 없다. **자유 메모가 아니다** — 사람 이름·동호수는 싣지 않는다.
+   */
+  locationNote?: string;
   /** 도로명주소 API로 확보 예정 */
   lat?: number;
   lng?: number;
@@ -29,7 +34,7 @@ export interface Church {
   /** 상세 페이지 출처 표기에 사용한다 */
   source: string;
   /**
-   * 사실 정보(교회명·주소·전화·담임목사·홈페이지·교단)가 마지막으로 바뀐 날, `YYYY-MM-DD`.
+   * 사실 정보(교회명·주소·전화·담임목사·홈페이지·교단·장소 안내)가 마지막으로 바뀐 날, `YYYY-MM-DD`.
    *
    * 원본은 `data/updated-dates.json`이고 `import-source`가 얹는다.
    * **값이 바뀐 날이지 확인한 날이 아니다** — 화면 라벨도 `최종 수정`이다.

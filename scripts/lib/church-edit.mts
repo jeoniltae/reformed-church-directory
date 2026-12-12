@@ -45,6 +45,45 @@ export function serialize(doc: unknown): string {
   return JSON.stringify(doc, null, 2) + "\n";
 }
 
+// ── 장소 안내 ────────────────────────────────────────────────────────────
+
+/** 장소 안내(`locationNote`)의 최대 글자 수. "단지 내 커뮤니티센터 2층, 방문 전 연락 바랍니다"가 27자다 */
+export const LOCATION_NOTE_MAX = 40;
+
+/**
+ * `103동 1502호`·`A동 302호`·`가동 101호` — 아파트 세대 주소 형식.
+ * 동이 없는 `상가 205호`는 점포일 수 있어 걸지 않는다. `신림2동 3호선`처럼 지하철 노선이
+ * "2동 3호"로 읽히는 오탐은 `(?!선)`으로 뺀다(2026-12-13 리뷰).
+ */
+const HOUSEHOLD_UNIT = /(?:\d+|[A-Za-z가-힣])\s*동\s*\d+\s*호(?!선)/;
+
+/** 국내 전화번호 형식(02·010·0507 등). 교회 연락처는 따로 있고, 문장에 섞인 번호는 비고 열을 버린 이유다 */
+const PHONE = /0\d{1,3}[-.\s]?\d{3,4}[-.\s]?\d{4}/;
+
+/**
+ * 장소 안내 입력 검사. 통과하면 `null`, 막히면 이유 한 문장.
+ *
+ * **장소에 관한 사실 한 문장만 받는다** — 자유 메모가 아니다. 원본 CSV의 `비고`를
+ * 버린 이유(사람 이름·직함·전화번호가 섞여 들어왔다)가 그대로 돌아오지 않게 짧게 묶는다.
+ * 빈 값은 "지움"이라 통과한다.
+ *
+ * ⚠️ `103-1502`처럼 동·호 글자가 없는 세대 주소는 못 잡는다. 운영 규칙(church-data 스킬)의 몫이다.
+ */
+export function validateLocationNote(value: string): string | null {
+  const text = value.trim();
+  const length = [...text].length;
+  if (length > LOCATION_NOTE_MAX) {
+    return `장소 안내는 ${LOCATION_NOTE_MAX}자까지다(지금 ${length}자). 장소에 관한 사실 한 문장만 적는다.`;
+  }
+  if (HOUSEHOLD_UNIT.test(text)) {
+    return "장소 안내에 동·호수를 적지 않는다 — 가정의 세대 주소가 공개된다. 가정이면 '가정에서 모입니다. 방문 전 연락 바랍니다'처럼 쓴다.";
+  }
+  if (PHONE.test(text)) {
+    return "장소 안내에 전화번호를 적지 않는다 — 교회 연락처는 전화 칸(--phone=)에 있다.";
+  }
+  return null;
+}
+
 // ── 대상 찾기 ────────────────────────────────────────────────────────────
 
 export type ResolveResult =
@@ -100,6 +139,7 @@ const FIX_KEY_ORDER: readonly (keyof FixEntry)[] = [
   "subRegionCorrected",
   "regionCorrected",
   "denominationCorrected",
+  "locationNoteCorrected",
   "note",
 ];
 
@@ -149,6 +189,7 @@ const FIX_LABELS: readonly [keyof FixEntry, string, (r: SourceRow) => string][] 
   ["pastorCorrected", "담임목사", (r) => r.pastor],
   ["homepageCorrected", "홈페이지", (r) => r.homepageCorrected || r.homepage],
   ["denominationCorrected", "교단", (r) => r.denomination],
+  ["locationNoteCorrected", "장소 안내", (r) => r.locationNote],
 ];
 
 /**
@@ -161,6 +202,11 @@ export function describeFixChanges(patch: FixPatch, current: SourceRow, original
     const next = (patch as Record<string, string | undefined>)[key];
     if (next === undefined) continue;
     const from = of(current) || "(없음)";
+    // 장소 안내만 빈 값이 "원본으로"가 아니라 "지움"이다 (source.mts SourceRow.locationNote)
+    if (key === "locationNoteCorrected") {
+      if (next !== of(current)) out.push(`${label}: ${from} → ${next || "(지움)"}`);
+      continue;
+    }
     if (next === "") out.push(`${label}: 교정 해제(${from} → 원본 ${(original && of(original)) || "(없음)"})`);
     else if (next !== of(current)) out.push(`${label}: ${from} → ${next}`);
   }

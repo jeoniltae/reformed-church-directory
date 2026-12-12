@@ -84,6 +84,7 @@ npm run church -- find <검색어>    # 대상 확인. 출력 id와 조회용 id
 npm run church -- add ...          # 신규 등록 → data/additions.json
 npm run church -- edit <검색어> ...  # 수정 → data/address-fixes.json
 npm run church -- edit <검색어> --denomination=<판정표 raw>  # 교단 변경 — 판정표에 있는 원본 표기만 받는다
+npm run church -- edit <검색어> --location-note=<문장>  # 장소 안내(상세 주소 아래 공개) — 40자·동호수 금지, 빈 값은 지움
 npm run church -- remove <검색어> --reason=  # 삭제 요청 → data/excluded.json
 npm run church -- notice <검색어> --message= # 알려진 한계 안내 → data/notices.json
 npm run issues                     # GitHub Issues 제보 조회 (읽기 전용)

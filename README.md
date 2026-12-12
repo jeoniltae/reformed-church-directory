@@ -1,39 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 개혁주의 교회 디렉토리
 
-## Getting Started
+국내 개혁주의 교회를 교회명·지역·교단으로 찾아보는 사이트다. 모바일에서 교회를 찾아 **탭 한 번으로 전화를 거는 것**을 핵심 동선으로 삼는다.
 
-First, run the development server:
+**→ [www.refchurch.kr](https://www.refchurch.kr)**
+
+- 교회 검색 · 지역별 · 교단별 목록 · 전국 지도
+- 교회 상세 — 주소 · 담임목사 · 전화 · 홈페이지 · 교단, 길찾기와 가까운 교회
+- 정보 수정 · 등록 · 삭제 요청은 사이트의 [제보 화면](https://www.refchurch.kr/report)으로 받는다
+
+비영리로 운영하며 광고가 없다. 교회를 평가하거나 순위를 매기지 않는다.
+
+## 무엇을 담고 무엇을 담지 않나
+
+교회 데이터는 [`data/churches.json`](data/churches.json) 하나에 들어 있다. 운영자가 손수 모은 목록에서 시작했고, 교단 명부를 통째로 긁어 오지 않았다.
+
+| 담는다 | 담지 않는다 |
+|---|---|
+| 교회명 · 주소(도로명주소로 정규화) · 좌표 | 이메일 — 스팸 수집의 표적이 된다 |
+| 담임목사 · 전화 · 홈페이지 | 교회 소개문 · 사진 · 로고 — 저작권이 걸린다 |
+| 교단(배지)과 교단 묶음(필터) | 교인 수 — 소형 교회 중심 목록에서 서열로 읽힌다 |
+| 장소 안내 — 상가·단지 안처럼 주소만으로 찾기 어려울 때 한 줄 | 예배시간 · 설립연도 — 아직 데이터가 없다(제보로 받는다) |
+
+**여기 없는 교회가 없다는 뜻은 아니다.** 수록 범위는 좁은 개혁주의(예장 고신·합신·합동·백석·대신, 독립개혁교회, 해외 개혁교단 소속 등)이고, 그 안에서도 전부를 모으지 못했다.
+
+## 기술 스택
+
+- **Next.js 16** (App Router) · TypeScript · Tailwind CSS · shadcn/ui(Base UI)
+- **DB가 없다.** 앱은 `data/churches.json`을 직접 읽고, 교회 상세 페이지는 빌드 때 전량 정적 생성한다
+- 제보는 Server Action이 **GitHub Issues**로 등록한다 — 관리자 화면 대신 이슈가 검토 창구다
+- 배포는 Vercel(`main` push 시 자동)
+- 테스트는 Vitest로 유틸·스크립트 함수만 다룬다
+
+## 로컬에서 실행
+
+Node.js 24가 필요하다(스크립트가 `.ts`/`.mts`를 네이티브로 실행한다).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # 값은 아래 표를 보고 채운다
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| 환경변수 | 쓰는 곳 | 없으면 |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | canonical · sitemap · OG 이미지 | 로컬은 `http://localhost:3000` |
+| `GITHUB_TOKEN` · `GITHUB_REPO` | 제보 → GitHub Issues | 제보 제출만 실패한다 |
+| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 지도 | 지도가 안 뜬다. **키에 등록된 도메인에서만 동작**하므로 로컬 주소도 카카오 콘솔에 등록해야 한다 |
+| `JUSO_SEARCH_KEY` · `JUSO_COORD_KEY` | 주소 정규화·좌표 스크립트 | 앱은 영향 없다. 교회를 새로 등록할 때만 필요하다 |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+각 값의 자세한 설명은 [`.env.example`](.env.example)에 있다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test         # Vitest
+npm run lint     # ESLint
+npm run build    # 프로덕션 빌드
+npx next start   # 빌드 결과 확인 — 정적 HTML·프리페치는 여기서만 보인다
+```
 
-## Learn More
+## 데이터 갱신
 
-To learn more about Next.js, take a look at the following resources:
+**`data/churches.json`은 산출물이라 손으로 고치지 않는다.** 사람이 손대는 입력 파일 몇 개를 스크립트가 합쳐서 다시 굽는다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run church -- find <교회명>          # 대상 확인
+npm run church -- add  --name= ...       # 등록 → data/additions.json
+npm run church -- edit <교회명> ...      # 수정 → data/address-fixes.json
+npm run church -- remove <교회명> --reason=  # 삭제 요청 → data/excluded.json
+npm run import:source                    # 위 입력을 합쳐 data/churches.json 생성
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+각 명령은 끝에 다음에 돌릴 절차를 출력한다. `--dry-run`을 붙이면 파일을 쓰지 않는다. 주소가 바뀌면 `normalize:addresses` → `geocode:coords` → `import:source` 순서로 돌린다. 절차 전체는 [`.claude/skills/church-data/SKILL.md`](.claude/skills/church-data/SKILL.md)에 있다.
 
-## Deploy on Vercel
+- 주민번호·이메일·카드번호 형식은 `npm run church`가 파일을 쓰기 직전에 막는다(`scripts/lib/sensitive.mts`). Claude Code로 작업하면 `data/` 쓰기도 같은 검사를 거친다(`.claude/settings.json` 훅)
+- **삭제 요청은 `data/excluded.json`에 남긴다.** 지우기만 하면 다음 생성에서 되살아난다
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 디렉토리
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/        라우트 — 홈 · /churches · /churches/[id] · /region · /denomination · /map · /report
+src/features/   기능별 묶음 — churches(조회·검색·지도) · reports(제보)
+src/lib/        공용 유틸 · SEO(JSON-LD · sitemap · llms.txt)
+scripts/        데이터 정비 배치 — 앱 런타임과 분리돼 있다
+data/           앱이 읽는 유일한 데이터 소스와 그 입력 파일
+```
+
+개발 결정의 배경과 지켜야 할 규칙은 [`CLAUDE.md`](CLAUDE.md)에 모아 두었다.
 
 ---
 

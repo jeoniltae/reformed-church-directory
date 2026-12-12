@@ -1,6 +1,6 @@
 // 교회 상세 — 89건 전량을 빌드 시점에 정적 생성한다 (SSG)
 
-import { ChevronLeft, Clock, ExternalLink, Navigation, Phone } from "lucide-react";
+import { ChevronLeft, Clock, ExternalLink, MapPin, Navigation, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -133,9 +133,18 @@ export default async function ChurchDetailPage({
             장소 안내는 주소의 보충이라 바로 밑에 둔다 — 상가·단지 안처럼 주소만으로는
             못 찾는 곳이라, 아래 길찾기를 누르기 전에 읽혀야 한다. 주소보다 진하게 둔
             것도 그래서다. 값이 없으면 줄 자체를 그리지 않는다(빈 안내를 말하지 않는다).
+            청록 핀은 목록 카드(ChurchCard)의 주소 핀과 같은 기호다 — `위치`로 바로 읽힌다.
+            상자로 만들지 않은 것은 바로 아래 ChurchNotice(테두리 상자)와 같은 종류로
+            읽히지 않게 하려는 것이다(2026-12-13).
           */}
           {church.locationNote && (
-            <p className="mt-0.5 text-t4 text-foreground">{church.locationNote}</p>
+            <p className="mt-1 flex gap-1.5 text-t4 font-medium text-foreground">
+              <MapPin
+                aria-hidden
+                className="mt-0.5 size-3.5 shrink-0 text-brand-accent"
+              />
+              {church.locationNote}
+            </p>
           )}
           {/*
             안내는 주소 바로 밑에 둔다. 이 안내가 한정하는 대상이 주소이고,

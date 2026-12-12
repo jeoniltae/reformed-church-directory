@@ -118,6 +118,15 @@ describe("upsertFix", () => {
     expect(Object.keys(out.fixes[1])).toEqual(["id", "regionCorrected", "denominationCorrected", "note"]);
   });
 
+  it("장소 안내 교정은 교단 교정 뒤, 메모 앞에 놓인다", () => {
+    const out = upsertFix(doc(), "사랑교회-서초구", {
+      note: "제보",
+      locationNoteCorrected: "상가 2층",
+      denominationCorrected: "고신",
+    });
+    expect(Object.keys(out.fixes[1])).toEqual(["id", "denominationCorrected", "locationNoteCorrected", "note"]);
+  });
+
   it("기존 행은 키 순서를 그대로 두고 값만 덮는다", () => {
     const out = upsertFix(doc(), "언약교회-강동구", { corrected: "경기 하남시 하남대로 999" });
     expect(out.fixes).toHaveLength(1);
@@ -237,6 +246,18 @@ describe("describeFixChanges", () => {
     expect(describeFixChanges({ denominationCorrected: "합신" }, row({ denomination: "" }), original)).toEqual([
       "교단: (없음) → 합신",
     ]);
+  });
+
+  // 장소 안내는 빈 값이 "원본으로"가 아니라 "지움"이다 (source.mts SourceRow.locationNote)
+  it("장소 안내는 넣기·바꾸기·지우기를 적고, 원본 복귀로 적지 않는다", () => {
+    expect(describeFixChanges({ locationNoteCorrected: "풍림상가 2층" }, row(), original)).toEqual([
+      "장소 안내: (없음) → 풍림상가 2층",
+    ]);
+    expect(describeFixChanges({ locationNoteCorrected: "" }, row({ locationNote: "상가 2층" }), original)).toEqual([
+      "장소 안내: 상가 2층 → (지움)",
+    ]);
+    // 이미 없는데 지우면 바뀐 것이 없다
+    expect(describeFixChanges({ locationNoteCorrected: "" }, row(), original)).toEqual([]);
   });
 
   it("메모·참고 칸은 바뀐 값으로 치지 않는다", () => {

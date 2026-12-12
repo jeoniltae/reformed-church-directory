@@ -130,6 +130,14 @@ export default async function ChurchDetailPage({
           {/* 지역은 따로 적지 않는다 — 한국 주소는 항상 시도로 시작해 그대로 중복이다 */}
           <p className="mt-1 text-t4 text-muted-foreground">{church.address}</p>
           {/*
+            장소 안내는 주소의 보충이라 바로 밑에 둔다 — 상가·단지 안처럼 주소만으로는
+            못 찾는 곳이라, 아래 길찾기를 누르기 전에 읽혀야 한다. 주소보다 진하게 둔
+            것도 그래서다. 값이 없으면 줄 자체를 그리지 않는다(빈 안내를 말하지 않는다).
+          */}
+          {church.locationNote && (
+            <p className="mt-0.5 text-t4 text-foreground">{church.locationNote}</p>
+          )}
+          {/*
             안내는 주소 바로 밑에 둔다. 이 안내가 한정하는 대상이 주소이고,
             헛걸음을 막으려면 아래 길찾기 버튼을 누르기 전에 읽혀야 한다.
             연락처가 붙는 경우 교회 전화 버튼과 떨어뜨려 두는 효과도 있다 —

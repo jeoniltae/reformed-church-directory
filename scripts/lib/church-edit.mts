@@ -129,6 +129,7 @@ const FIX_KEY_ORDER: readonly (keyof FixEntry)[] = [
   "subRegionCorrected",
   "regionCorrected",
   "denominationCorrected",
+  "locationNoteCorrected",
   "note",
 ];
 
@@ -178,6 +179,7 @@ const FIX_LABELS: readonly [keyof FixEntry, string, (r: SourceRow) => string][] 
   ["pastorCorrected", "담임목사", (r) => r.pastor],
   ["homepageCorrected", "홈페이지", (r) => r.homepageCorrected || r.homepage],
   ["denominationCorrected", "교단", (r) => r.denomination],
+  ["locationNoteCorrected", "장소 안내", (r) => r.locationNote],
 ];
 
 /**
@@ -190,6 +192,11 @@ export function describeFixChanges(patch: FixPatch, current: SourceRow, original
     const next = (patch as Record<string, string | undefined>)[key];
     if (next === undefined) continue;
     const from = of(current) || "(없음)";
+    // 장소 안내만 빈 값이 "원본으로"가 아니라 "지움"이다 (source.mts SourceRow.locationNote)
+    if (key === "locationNoteCorrected") {
+      if (next !== of(current)) out.push(`${label}: ${from} → ${next || "(지움)"}`);
+      continue;
+    }
     if (next === "") out.push(`${label}: 교정 해제(${from} → 원본 ${(original && of(original)) || "(없음)"})`);
     else if (next !== of(current)) out.push(`${label}: ${from} → ${next}`);
   }

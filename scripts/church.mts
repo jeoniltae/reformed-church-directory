@@ -28,12 +28,14 @@ import {
   type FixEntry,
   type FixPatch,
   idChangeChecklist,
+  LOCATION_NOTE_MAX,
   type NoticeEntry,
   type NoticesDoc,
   resolveTarget,
   serialize,
   upsertFix,
   upsertNotice,
+  validateLocationNote,
 } from "./lib/church-edit.mts";
 import { todayInSeoul } from "./lib/date.mts";
 import {
@@ -68,8 +70,8 @@ const today = todayInSeoul();
 const USAGE = `교회 데이터 등록·수정·삭제
 
   npm run church -- find   <검색어>
-  npm run church -- add    --name= --region= --subRegion= --address= [--pastor= --denomination= --phone= --homepage= --source-note=]
-  npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= --name= --subRegion= --region= --denomination= --note=]
+  npm run church -- add    --name= --region= --subRegion= --address= [--pastor= --denomination= --phone= --homepage= --location-note= --source-note=]
+  npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= --name= --subRegion= --region= --denomination= --location-note= --note=]
   npm run church -- remove <검색어> --reason=
   npm run church -- notice <검색어> --message= [--contact-label= --contact-phone= --reason=]
 
@@ -77,6 +79,8 @@ const USAGE = `교회 데이터 등록·수정·삭제
 
 검색어는 교회명·출력 id·조회용 id 아무거나 된다. 후보가 여럿이면 목록만 보여주고 멈춘다.
 edit의 --note=는 덮어쓰지 않는다 — 기존 메모 뒤에 "[날짜] 바뀐 값 — 메모"로 쌓인다.
+--location-note=는 상세 화면 주소 아래에 공개되는 장소 안내다 — 장소에 관한 사실 한 문장, ${LOCATION_NOTE_MAX}자까지, 동·호수 금지.
+  edit에서 빈 값(--location-note=)은 다른 칸과 달리 "원본으로"가 아니라 지움이다.
 edit의 --denomination=은 판정표(${DENOMINATIONS})에 있는 원본 표기만 받는다. 새 교단은 판정이 먼저다.`;
 
 // ── 공용 ─────────────────────────────────────────────────────────────────
@@ -169,6 +173,7 @@ function describe(row: SourceRow, published: Map<string, Church>): void {
   console.log(`  교단       ${row.denomination || "(없음)"}`);
   console.log(`  전화       ${row.phone || "(없음)"}`);
   console.log(`  홈페이지   ${row.homepageCorrected || row.homepage || "(없음)"}`);
+  if (row.locationNote) console.log(`  장소 안내  ${row.locationNote}`);
   if (church) {
     console.log(
       `  수록       ${CHURCHES}에 있음 (${church.lat === undefined ? "좌표 없음" : "좌표 있음"})`,
@@ -204,6 +209,11 @@ function cmdAdd(base: BuildInput): void {
   };
   const sourceNote = flag("source-note");
   if (sourceNote) row.sourceNote = sourceNote;
+  const locationNote = (flag("location-note") ?? "").trim();
+  const locationError = validateLocationNote(locationNote);
+  if (locationError) die(locationError);
+  // 빈 값은 키를 넣지 않는다 — additions.json에 의미 없는 빈 칸이 쌓이지 않게
+  if (locationNote) row.locationNote = locationNote;
 
   const missing = (["name", "region", "subRegion", "address"] as const).filter(
     (k) => !row[k].trim(),
@@ -241,6 +251,7 @@ function cmdAdd(base: BuildInput): void {
     `  지역       ${created.region}${created.subRegion ? ` ${created.subRegion}` : ""}`,
   );
   console.log(`  주소       ${created.rawAddress}`);
+  if (row.locationNote) console.log(`  장소 안내  ${row.locationNote}`);
 
   if (!row.pastor.trim()) console.log("  ※ 담임목사가 비었다.");
   if (!row.phone.trim()) console.log("  ※ 전화번호가 비었다.");
@@ -275,6 +286,7 @@ const EDIT_FLAGS = [
   ["subRegion", "subRegionCorrected"],
   ["region", "regionCorrected"],
   ["denomination", "denominationCorrected"],
+  ["location-note", "locationNoteCorrected"],
   ["note", "note"],
 ] as const;
 
@@ -300,6 +312,14 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
       }
     }
     patch.denominationCorrected = denomination;
+  }
+
+  // 빈 값은 지움이라 검사를 통과한다. 공백만 준 값도 지움으로 본다
+  if (patch.locationNoteCorrected !== undefined) {
+    const locationNote = patch.locationNoteCorrected.trim();
+    const locationError = validateLocationNote(locationNote);
+    if (locationError) die(locationError);
+    patch.locationNoteCorrected = locationNote;
   }
 
   const doc = readDoc<AddressFixesDoc>(ADDRESS_FIXES);
@@ -336,7 +356,8 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
     if (key === "note") continue; // 메모는 아래에서 쌓인 결과로 보여준다
     const v = (patch as Record<string, string | undefined>)[key];
     if (v === undefined) continue;
-    console.log(`  ${cli}: ${v === "" ? "(교정 해제)" : v}`);
+    const cleared = key === "locationNoteCorrected" ? "(지움)" : "(교정 해제)";
+    console.log(`  ${cli}: ${v === "" ? cleared : v}`);
   }
   // 덮어쓰지 않고 쌓는다 — 저장될 최종 메모를 보여줘야 미리보기(--dry-run)로 확인할 수 있다
   const savedNote = next.fixes.find((f) => f.id === row.lookupId)?.note;

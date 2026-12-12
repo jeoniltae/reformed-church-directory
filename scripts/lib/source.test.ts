@@ -250,3 +250,46 @@ describe("buildRows — id 중복", () => {
     ).toThrow(/id 중복/);
   });
 });
+
+// **장소 안내만 교정 규칙이 다르다.** 다른 칸은 교정 빈 값 = "원본으로 돌아가기"인데,
+// 장소 안내는 CSV 원본이 없는 필드라 빈 값 = "지움"이다. 그래야 등록 때 넣은 값을 지울 수 있다.
+describe("buildRows — 장소 안내(locationNote)", () => {
+  it("CSV 행에는 장소 안내가 없다", () => {
+    const { rows } = run();
+    expect(rows[0].locationNote).toBe("");
+  });
+
+  it("신규 등록의 값을 앞뒤 공백을 떼고 싣는다", () => {
+    const { rows } = run([addition({ locationNote: "  풍림상가 2층 " })]);
+    expect(rows[3].locationNote).toBe("풍림상가 2층");
+  });
+
+  it("교정이 등록 값을 이긴다", () => {
+    const { rows } = run(
+      [addition({ locationNote: "상가 2층" })],
+      [{ id: "새교회-해운대구", locationNoteCorrected: "상가 3층" }],
+    );
+    expect(rows[3].locationNote).toBe("상가 3층");
+  });
+
+  it("교정 빈 값은 등록 값을 지운다 — 원본으로 돌아가지 않는다", () => {
+    const { rows } = run(
+      [addition({ locationNote: "상가 2층" })],
+      [{ id: "새교회-해운대구", locationNoteCorrected: "  " }],
+    );
+    expect(rows[3].locationNote).toBe("");
+  });
+
+  it("교정 키가 없으면 등록 값 그대로다", () => {
+    const { rows } = run(
+      [addition({ locationNote: "상가 2층" })],
+      [{ id: "새교회-해운대구", phoneCorrected: "051-000-0000" }],
+    );
+    expect(rows[3].locationNote).toBe("상가 2층");
+  });
+
+  it("CSV 행도 교정으로 장소 안내를 얻는다", () => {
+    const { rows } = run([], [{ id: "언약교회-강동구", locationNoteCorrected: "본당 2층" }]);
+    expect(rows[0].locationNote).toBe("본당 2층");
+  });
+});

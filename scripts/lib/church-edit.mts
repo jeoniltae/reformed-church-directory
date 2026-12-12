@@ -45,6 +45,35 @@ export function serialize(doc: unknown): string {
   return JSON.stringify(doc, null, 2) + "\n";
 }
 
+// ── 장소 안내 ────────────────────────────────────────────────────────────
+
+/** 장소 안내(`locationNote`)의 최대 글자 수. "단지 내 커뮤니티센터 2층, 방문 전 연락 바랍니다"가 27자다 */
+export const LOCATION_NOTE_MAX = 40;
+
+/** `103동 1502호` — 아파트 세대 주소 형식. 동이 없는 `상가 205호`는 점포일 수 있어 걸지 않는다 */
+const HOUSEHOLD_UNIT = /\d+\s*동\s*\d+\s*호/;
+
+/**
+ * 장소 안내 입력 검사. 통과하면 `null`, 막히면 이유 한 문장.
+ *
+ * **장소에 관한 사실 한 문장만 받는다** — 자유 메모가 아니다. 원본 CSV의 `비고`를
+ * 버린 이유(사람 이름·직함·전화번호가 섞여 들어왔다)가 그대로 돌아오지 않게 짧게 묶는다.
+ * 빈 값은 "지움"이라 통과한다.
+ *
+ * ⚠️ `103-1502`처럼 동·호 글자가 없는 세대 주소는 못 잡는다. 운영 규칙(church-data 스킬)의 몫이다.
+ */
+export function validateLocationNote(value: string): string | null {
+  const text = value.trim();
+  const length = [...text].length;
+  if (length > LOCATION_NOTE_MAX) {
+    return `장소 안내는 ${LOCATION_NOTE_MAX}자까지다(지금 ${length}자). 장소에 관한 사실 한 문장만 적는다.`;
+  }
+  if (HOUSEHOLD_UNIT.test(text)) {
+    return "장소 안내에 동·호수를 적지 않는다 — 가정의 세대 주소가 공개된다. 가정이면 '가정에서 모입니다. 방문 전 연락 바랍니다'처럼 쓴다.";
+  }
+  return null;
+}
+
 // ── 대상 찾기 ────────────────────────────────────────────────────────────
 
 export type ResolveResult =

@@ -20,6 +20,7 @@ import {
   serialize,
   upsertFix,
   upsertNotice,
+  validateLocationNote,
 } from "./church-edit.mts";
 import type { SourceRow } from "./source.mts";
 
@@ -35,6 +36,7 @@ const row = (over: Partial<SourceRow> = {}): SourceRow => ({
   phone: "02-428-3578",
   homepage: "http://www.cvtchurch.org/",
   homepageCorrected: "",
+  locationNote: "",
   fixed: {
     address: false,
     phone: false,
@@ -334,5 +336,37 @@ describe("idChangeChecklist", () => {
 describe("serialize", () => {
   it("들여쓰기 2에 끝 개행 — 기존 데이터 파일과 같은 모양이다", () => {
     expect(serialize({ a: 1 })).toBe('{\n  "a": 1\n}\n');
+  });
+});
+
+describe("validateLocationNote", () => {
+  it("장소에 관한 짧은 문장은 통과한다", () => {
+    expect(validateLocationNote("풍림상가 2층")).toBeNull();
+    expect(validateLocationNote("단지 내 커뮤니티센터 2층")).toBeNull();
+    // 동이 없는 호수는 상가 점포일 수 있어 받는다
+    expect(validateLocationNote("상가 205호")).toBeNull();
+  });
+
+  it("빈 값은 지움이라 통과한다", () => {
+    expect(validateLocationNote("")).toBeNull();
+    expect(validateLocationNote("   ")).toBeNull();
+  });
+
+  it("40자까지 받고 41자부터 거절한다 — 앞뒤 공백은 세지 않는다", () => {
+    expect(validateLocationNote("가".repeat(40))).toBeNull();
+    expect(validateLocationNote(` ${"가".repeat(40)} `)).toBeNull();
+    expect(validateLocationNote("가".repeat(41))).toMatch(/41자/);
+  });
+
+  it("아파트 세대 주소 형식(N동 N호)은 거절한다", () => {
+    expect(validateLocationNote("103동 1502호에서 모입니다")).toMatch(/동·호수/);
+    expect(validateLocationNote("103 동 1502 호")).toMatch(/동·호수/);
+    expect(validateLocationNote("103동1502호")).toMatch(/동·호수/);
+  });
+
+  // ⚠️ 못 막는 형식이다 — `103-1502`처럼 동·호 글자 없는 세대 주소. 운영 규칙(church-data 스킬)으로 막는다.
+  // 막으려 들면 `2-3층`·`B1-2` 같은 정상 문장까지 걸린다.
+  it("동·호 글자가 없는 형식은 검사하지 않는다(운영 규칙 몫)", () => {
+    expect(validateLocationNote("103-1502")).toBeNull();
   });
 });

@@ -198,6 +198,8 @@ for (const row of rows) {
   if (row.homepageCorrected) {
     church.homepage = normalizeUrl(row.homepageCorrected);
   }
+  // 빈 값이면 키를 넣지 않는다 — 상세 화면이 빈 줄을 그리지 않고, 최종 수정 비교도 흔들리지 않는다
+  if (row.locationNote) church.locationNote = row.locationNote;
   // 안내는 맨 뒤에 얹는다 — 위에서 채운 값들을 두고 "이건 확인 못 했다"고 말하는 층이다
   const notice = notices.get(row.id);
   if (notice) {

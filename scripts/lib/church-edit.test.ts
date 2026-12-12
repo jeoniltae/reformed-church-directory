@@ -46,6 +46,7 @@ const row = (over: Partial<SourceRow> = {}): SourceRow => ({
     subRegion: false,
     region: false,
     denomination: false,
+    locationNote: false,
   },
   ...over,
 });
@@ -385,9 +386,30 @@ describe("validateLocationNote", () => {
     expect(validateLocationNote("103동1502호")).toMatch(/동·호수/);
   });
 
+  it("글자 동(A동·가동)도 세대 주소로 본다", () => {
+    expect(validateLocationNote("A동 302호")).toMatch(/동·호수/);
+    expect(validateLocationNote("B동 1203호 가정")).toMatch(/동·호수/);
+    expect(validateLocationNote("가동 101호")).toMatch(/동·호수/);
+  });
+
+  // 행정동 이름의 숫자 + 지하철 노선이 "2동 3호"로 읽히던 오탐 (2026-12-13 리뷰)
+  it("지하철 노선(N호선)은 세대 주소가 아니다", () => {
+    expect(validateLocationNote("신림2동 3호선 역 앞")).toBeNull();
+    expect(validateLocationNote("역삼1동 2호선 출구 앞 상가 3층")).toBeNull();
+  });
+
+  it("전화번호는 받지 않는다 — 연락처는 따로 있다", () => {
+    expect(validateLocationNote("상가 2층, 문의 010-1234-5678")).toMatch(/전화번호/);
+    expect(validateLocationNote("0507-1328-0319로 연락")).toMatch(/전화번호/);
+    expect(validateLocationNote("02 923 0419")).toMatch(/전화번호/);
+    expect(validateLocationNote("풍림상가 2층 201호")).toBeNull();
+  });
+
   // ⚠️ 못 막는 형식이다 — `103-1502`처럼 동·호 글자 없는 세대 주소. 운영 규칙(church-data 스킬)으로 막는다.
   // 막으려 들면 `2-3층`·`B1-2` 같은 정상 문장까지 걸린다.
   it("동·호 글자가 없는 형식은 검사하지 않는다(운영 규칙 몫)", () => {
     expect(validateLocationNote("103-1502")).toBeNull();
+    // "호" 없는 `103동 1502`도 못 막는다 — `3동 1500m` 같은 정상 문장까지 걸린다
+    expect(validateLocationNote("103동 1502")).toBeNull();
   });
 });

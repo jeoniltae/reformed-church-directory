@@ -291,5 +291,6 @@ describe("buildRows — 장소 안내(locationNote)", () => {
   it("CSV 행도 교정으로 장소 안내를 얻는다", () => {
     const { rows } = run([], [{ id: "언약교회-강동구", locationNoteCorrected: "본당 2층" }]);
     expect(rows[0].locationNote).toBe("본당 2층");
+    expect(rows[0].fixed.locationNote).toBe(true);
   });
 });

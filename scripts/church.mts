@@ -320,6 +320,11 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
     const locationError = validateLocationNote(locationNote);
     if (locationError) die(locationError);
     patch.locationNoteCorrected = locationNote;
+    // 없는 것을 지우면 바뀌는 것이 없다 — 근거 없는 교정 행이 생기고 메모에도 안 남는다 (2026-12-13 리뷰)
+    if (!locationNote && !row.locationNote) {
+      delete patch.locationNoteCorrected;
+      if (!Object.keys(patch).length) die("장소 안내가 이미 없다 — 지울 것이 없다.");
+    }
   }
 
   const doc = readDoc<AddressFixesDoc>(ADDRESS_FIXES);

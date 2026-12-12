@@ -50,8 +50,15 @@ export function serialize(doc: unknown): string {
 /** 장소 안내(`locationNote`)의 최대 글자 수. "단지 내 커뮤니티센터 2층, 방문 전 연락 바랍니다"가 27자다 */
 export const LOCATION_NOTE_MAX = 40;
 
-/** `103동 1502호` — 아파트 세대 주소 형식. 동이 없는 `상가 205호`는 점포일 수 있어 걸지 않는다 */
-const HOUSEHOLD_UNIT = /\d+\s*동\s*\d+\s*호/;
+/**
+ * `103동 1502호`·`A동 302호`·`가동 101호` — 아파트 세대 주소 형식.
+ * 동이 없는 `상가 205호`는 점포일 수 있어 걸지 않는다. `신림2동 3호선`처럼 지하철 노선이
+ * "2동 3호"로 읽히는 오탐은 `(?!선)`으로 뺀다(2026-12-13 리뷰).
+ */
+const HOUSEHOLD_UNIT = /(?:\d+|[A-Za-z가-힣])\s*동\s*\d+\s*호(?!선)/;
+
+/** 국내 전화번호 형식(02·010·0507 등). 교회 연락처는 따로 있고, 문장에 섞인 번호는 비고 열을 버린 이유다 */
+const PHONE = /0\d{1,3}[-.\s]?\d{3,4}[-.\s]?\d{4}/;
 
 /**
  * 장소 안내 입력 검사. 통과하면 `null`, 막히면 이유 한 문장.
@@ -70,6 +77,9 @@ export function validateLocationNote(value: string): string | null {
   }
   if (HOUSEHOLD_UNIT.test(text)) {
     return "장소 안내에 동·호수를 적지 않는다 — 가정의 세대 주소가 공개된다. 가정이면 '가정에서 모입니다. 방문 전 연락 바랍니다'처럼 쓴다.";
+  }
+  if (PHONE.test(text)) {
+    return "장소 안내에 전화번호를 적지 않는다 — 교회 연락처는 전화 칸(--phone=)에 있다.";
   }
   return null;
 }

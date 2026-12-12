@@ -63,6 +63,7 @@ export type SourceRow = {
     subRegion: boolean;
     region: boolean;
     denomination: boolean;
+    locationNote: boolean;
   };
 };
 
@@ -245,6 +246,7 @@ export function buildRows(input: {
         subRegion: Boolean(fixedSubRegion),
         region: Boolean(fixedRegion),
         denomination: Boolean(fixedDenomination),
+        locationNote: fixedLocationNote !== undefined,
       },
     };
   });

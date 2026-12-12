@@ -403,6 +403,18 @@
       "homepage": "https://www.covenant2022.com/",
       "addedAt": "2026-11-09",
       "sourceNote": "제보 (GitHub Issues): #46  2026-11-07  [교회 등록 요청] 교회 미지정"
+    },
+    {
+      "region": "서울",
+      "subRegion": "광진구",
+      "name": "광진교회",
+      "pastor": "강대진",
+      "denomination": "백석",
+      "phone": "070-8269-7964",
+      "address": "서울 광진구 자양로45길 62",
+      "homepage": "https://tscw.tistory.com/",
+      "addedAt": "2026-12-12",
+      "sourceNote": "자체 수집 · 판정 요청서 2026-12-12-백석"
     }
   ]
 }

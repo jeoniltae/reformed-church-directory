@@ -1855,5 +1855,21 @@
     "phone": "010-7712-5402",
     "homepage": "https://www.covenant2022.com/",
     "updatedAt": "2026-11-09"
+  },
+  {
+    "id": "광진교회-광진구",
+    "name": "광진교회",
+    "region": "서울",
+    "address": "서울특별시 광진구 자양로45길 62 (중곡동)",
+    "pastor": "강대진",
+    "source": "자체 수집",
+    "lat": 37.553889,
+    "lng": 127.09055,
+    "subRegion": "광진구",
+    "denomination": "백석",
+    "denominationGroup": "합동 계열",
+    "phone": "070-8269-7964",
+    "homepage": "https://tscw.tistory.com/",
+    "updatedAt": "2026-12-12"
   }
 ]

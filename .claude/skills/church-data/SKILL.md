@@ -59,7 +59,7 @@ npm run church -- find <교회명|id>
 npm run church -- add    --name= --region= --subRegion= --address= \
                          [--pastor= --denomination= --phone= --homepage= --location-note= --source-note=]
 npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= --location-note= \
-                                   --name= --subRegion= --region= --denomination= --note=]
+                                   --name= --subRegion= --region= --denomination= --no-phone[=on|off] --note=]
 npm run church -- remove <검색어> --reason=
 npm run church -- notice <검색어> --message= [--contact-label= --contact-phone=]
 ```
@@ -68,6 +68,10 @@ npm run church -- notice <검색어> --message= [--contact-label= --contact-phon
 - `add`가 **교단 미등록**을 경고하면 `data/denominations.json`에 행을 추가한다. **이름에 그 글자가 들어간다는 것만으로 계열에 넣지 않는다** — 그 파일의 `groupRule`을 따른다(이름으로 계열을 추정한 네 건이 전부 틀렸다).
 - `edit`의 `--note=`는 **덮어쓰지 않고 쌓인다** — 기존 메모 뒤에 `[날짜] 바뀐 값 — 메모`(바뀐 값은 CLI가 자동으로 적는다). 메모는 그 행의 **교정 근거 전체**라서, 덮어쓰면 남아 있는 다른 교정의 근거가 사라진다(합정동교회 행에서 실제로 사라졌다, 2026-10-17). 왜 고쳤는지만 짧게 적고 기존 메모를 다시 옮겨 쓰지 않는다. 정말 지워야 할 메모는 파일을 직접 고친다.
 - `--location-note=`는 **상세 화면 주소 아래에 공개되는 장소 안내**다 — 아래 "장소 안내" 절을 따른다.
+- **전화를 지우려면 `--no-phone`이다** (2026-12-13). `--phone=`(빈 값)은 지움이 아니라 **교정 해제**라 원본 번호가 되살아난다 — `address-fixes.json`에 `phoneCorrected: ""`가 "고치지 않음"의 뜻으로 이미 여러 건 있어 빈 값의 의미를 바꿀 수 없었다. 지움은 `phoneRemoved: true`로 따로 저장되고 `phoneCorrected`보다 이긴다.
+  - 되돌리기: `--no-phone=off`는 지우기 전 번호(전화 교정값, 없으면 원본)로 돌린다. 새 번호(`--phone=02-…`)를 넣어도 지움이 풀린다. `--phone=<번호>`와 `--no-phone`을 함께 주면 멈춘다.
+  - 관리 화면에서는 수정 탭의 `전화 없음` 체크박스다.
+- `notice`의 `--message=`는 **상세 화면 `교회 정보` 카드의 `비고` 줄에 공개된다**(관리 화면 `비고` 탭과 같은 것). 반면 `edit --note=`는 비공개 기록이다 — 공개할 특이사항을 `--note=`나 `--location-note=`에 넣지 않는다.
 - `notice`의 `--contact-*`는 **제3자에게 전화를 보내는 일이다.** 노회·총회 사무국은 이 사이트의 공백을 대신 받아주기로 한 적이 없다. 교회 자체 연락처로 충분하면 비운다.
 
 ### 3. 반영 — 순서가 있다

@@ -131,6 +131,7 @@ const FIX_KEY_ORDER: readonly (keyof FixEntry)[] = [
   "corrected",
   "phoneHint",
   "phoneCorrected",
+  "phoneRemoved",
   "pastorHint",
   "pastorCorrected",
   "homepageHint",
@@ -196,12 +197,24 @@ const FIX_LABELS: readonly [keyof FixEntry, string, (r: SourceRow) => string][] 
  * 이번 교정으로 무엇이 바뀌는지 `이름: 전 → 후`로 적는다. 값이 같은 칸은 건너뛴다.
  * 빈 문자열은 교정 해제라 **무엇으로 돌아가는지**를 원본(교정을 뺀 행)에서 꺼내 적는다.
  */
-export function describeFixChanges(patch: FixPatch, current: SourceRow, original?: SourceRow): string[] {
+export function describeFixChanges(
+  patch: FixPatch,
+  current: SourceRow,
+  original?: SourceRow,
+  /** 전화 지움을 해제할 때 돌아갈 번호 — 기존 행의 phoneCorrected, 없으면 원본 */
+  phone: { restoredPhone?: string } = {},
+): string[] {
   const out: string[] = [];
+  // 전화 지움은 문자열 교정 칸이 아니라 따로 적는다. 새 번호와 함께 풀리면 아래 phoneCorrected 줄이 (지움)부터 적는다
+  if (patch.phoneRemoved === true) out.push(`전화: ${current.phone || "(없음)"} → (지움)`);
+  // 빈 phoneCorrected는 새 번호가 아니라 교정 해제다 — 그 줄은 아래 루프가 (지움)부터 적는다
+  if (patch.phoneRemoved === false && patch.phoneCorrected === undefined) {
+    out.push(`전화: (지움) → ${phone.restoredPhone || "(없음)"}`);
+  }
   for (const [key, label, of] of FIX_LABELS) {
     const next = (patch as Record<string, string | undefined>)[key];
     if (next === undefined) continue;
-    const from = of(current) || "(없음)";
+    const from = key === "phoneCorrected" && patch.phoneRemoved === false ? "(지움)" : of(current) || "(없음)";
     // 장소 안내만 빈 값이 "원본으로"가 아니라 "지움"이다 (source.mts SourceRow.locationNote)
     if (key === "locationNoteCorrected") {
       if (next !== of(current)) out.push(`${label}: ${from} → ${next || "(지움)"}`);
@@ -229,6 +242,9 @@ export function upsertFix(
 ): AddressFixesDoc {
   const { note: memo, ...rest } = patch;
   const clean: FixPatch = defined(rest);
+  // 전화 지움 해제는 값이 아니라 키 삭제다 — false를 파일에 남기지 않는다
+  const unremovePhone = clean.phoneRemoved === false;
+  if (unremovePhone) delete clean.phoneRemoved;
   const index = doc.fixes.findIndex((f) => f.id === lookupId);
 
   const entry = historyEntry(history.date, history.changes ?? [], memo ?? "");
@@ -244,7 +260,12 @@ export function upsertFix(
     }
     fixes = [...doc.fixes, created];
   } else {
-    fixes = doc.fixes.map((f, i) => (i === index ? { ...f, ...clean } : f));
+    fixes = doc.fixes.map((f, i) => {
+      if (i !== index) return f;
+      const merged: FixEntry = { ...f, ...clean };
+      if (unremovePhone) delete merged.phoneRemoved;
+      return merged;
+    });
   }
 
   return { ...doc, fixes };

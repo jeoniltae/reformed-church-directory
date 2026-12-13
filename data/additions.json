@@ -416,6 +416,19 @@
       "homepage": "https://tscw.tistory.com/",
       "addedAt": "2026-12-12",
       "sourceNote": "자체 수집 · 판정 요청서 2026-12-12-백석"
+    },
+    {
+      "region": "경기",
+      "subRegion": "시흥시",
+      "name": "은혜의교회",
+      "pastor": "김정남",
+      "denomination": "고신",
+      "phone": "031-404-2210",
+      "address": "경기도 시흥시 장현능곡로 178 6층",
+      "homepage": "http://gracechurch.kr/",
+      "addedAt": "2026-12-13",
+      "sourceNote": "제보 메일: [교회 등록 요청] 교회 미지정 (Issue #51)",
+      "locationNote": "604호"
     }
   ]
 }

@@ -89,6 +89,11 @@ export type Fix = {
   id: string;
   corrected?: string;
   phoneCorrected?: string;
+  /**
+   * 전화를 지운다. **`phoneCorrected: ""`는 지움이 아니라 "고치지 않음"이다** — 그 뜻으로 이미 쓰이는
+   * 행이 있어서 지움은 따로 표시한다. `phoneCorrected`보다 이기고, 해제하면 그 값이 돌아온다
+   */
+  phoneRemoved?: boolean;
   pastorCorrected?: string;
   homepageCorrected?: string;
   nameCorrected?: string;
@@ -158,7 +163,7 @@ export function buildRows(input: {
 }): { rows: SourceRow[]; addedCount: number } {
   const { header, body, additions, fixes } = input;
 
-  const fixOf = (id: string, key: keyof Omit<Fix, "id">) => {
+  const fixOf = (id: string, key: keyof Omit<Fix, "id" | "phoneRemoved">) => {
     const v = fixes.get(id)?.[key]?.trim();
     return v ? v : undefined;
   };
@@ -209,6 +214,7 @@ export function buildRows(input: {
 
     const fixedAddress = fixOf(lookupId, "corrected");
     const fixedPhone = fixOf(lookupId, "phoneCorrected");
+    const phoneRemoved = fixes.get(lookupId)?.phoneRemoved === true;
     const fixedPastor = fixOf(lookupId, "pastorCorrected");
     const fixedHomepage = fixOf(lookupId, "homepageCorrected");
     const fixedName = fixOf(lookupId, "nameCorrected");
@@ -233,13 +239,13 @@ export function buildRows(input: {
       rawAddress: fixedAddress ?? normalizeAddress(rec.address),
       pastor: fixedPastor ?? rec.pastor,
       denomination: fixedDenomination ?? rec.denomination,
-      phone: fixedPhone ?? rec.phone,
+      phone: phoneRemoved ? "" : (fixedPhone ?? rec.phone),
       homepage: rec.homepage,
       homepageCorrected: fixedHomepage ?? "",
       locationNote: fixedLocationNote !== undefined ? fixedLocationNote.trim() : rec.locationNote,
       fixed: {
         address: Boolean(fixedAddress),
-        phone: Boolean(fixedPhone),
+        phone: Boolean(fixedPhone) || phoneRemoved,
         pastor: Boolean(fixedPastor),
         homepage: Boolean(fixedHomepage),
         name: Boolean(fixedName),

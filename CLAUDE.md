@@ -85,6 +85,7 @@ npm run church -- add ...          # 신규 등록 → data/additions.json
 npm run church -- edit <검색어> ...  # 수정 → data/address-fixes.json
 npm run church -- edit <검색어> --denomination=<판정표 raw>  # 교단 변경 — 판정표에 있는 원본 표기만 받는다
 npm run church -- edit <검색어> --location-note=<문장>  # 장소 안내(상세 주소 아래 공개) — 40자·동호수 금지, 빈 값은 지움
+npm run church -- edit <검색어> --no-phone      # 전화 지우기 — 빈 --phone=은 지움이 아니라 교정 해제다. 되돌리기는 --no-phone=off
 npm run church -- remove <검색어> --reason=  # 삭제 요청 → data/excluded.json
 npm run church -- notice <검색어> --message= # 알려진 한계 안내 → data/notices.json
 npm run issues                     # GitHub Issues 제보 조회 (읽기 전용)
@@ -443,7 +444,7 @@ alert-dialog(8.1KB) → dialog(79KB) → floating-ui-react(446KB)
 #### 공개에 따르는 의무
 
 - **출처 표기** — 교회 상세 페이지에 수집 출처를 밝힌다 (예: "예장 고신 총회 교회 디렉토리에서 수집"). 이용자가 원본을 확인할 수 있고, 정보주체 입장에서도 출처가 명확해진다.
-- **모르는 것은 모른다고 말한다 — `data/notices.json`** (2026-09-07). 특정 교회의 데이터에 확인하지 못한 구멍이 있으면 그 상세 화면에서 미리 알린다. `import-source`가 `Church.notice`로 얹고 `ChurchNotice`가 그린다. **지금은 0건이다 (2026-09-20)** — 하나뿐이던 군산진성교회가 `excluded.json`으로 빠지면서 비었다. **장치를 지우지 않는다**(확장하면 다시 쓴다). ⚠️ **행이 0건이어도 `import:source`는 정상이다** — 비어 있는 것과 매칭 실패는 다르고, 후자만 경고한다.
+- **모르는 것은 모른다고 말한다 — `data/notices.json`** (2026-09-07). 특정 교회의 데이터에 확인하지 못한 구멍이 있으면 그 상세 화면에서 미리 알린다. `import-source`가 `Church.notice`로 얹고 `ChurchNotice`가 **교회 정보 카드의 `비고` 줄로** 그린다(2026-12-13 — 그전에는 주소 아래 상자). 관리 화면에서는 `비고` 탭이다. **수정 탭의 `이번 수정 메모`는 비공개 기록이라 화면에 나가지 않는다.** **지금은 0건이다 (2026-09-20)** — 하나뿐이던 군산진성교회가 `excluded.json`으로 빠지면서 비었다. **장치를 지우지 않는다**(확장하면 다시 쓴다). ⚠️ **행이 0건이어도 `import:source`는 정상이다** — 비어 있는 것과 매칭 실패는 다르고, 후자만 경고한다.
   - **경고가 아니라 안내다.** `destructive`(붉은색)를 쓰지 않는다 — 확인하지 못한 것은 우리 데이터의 한계이지 그 교회의 결함이 아닌데, 붉은 상자는 그 교회가 문제인 것처럼 읽히게 한다. 교인 수를 넣지 않기로 한 것과 같은 판단이다.
   - ⚠️ **`contact`에 제3자 번호를 넣는 것은 그 조직에 문의 전화를 보내는 일이다.** 노회·총회 사무국은 이 사이트의 데이터 공백을 대신 받아주기로 한 적이 없다. 교회 자체 연락처가 이미 화면에 있으므로 그것으로 충분하면 비운다. **선택 항목으로 만들어 둔 이유가 이것이다.**
   - **id가 바뀌면 안내가 조용히 사라진다.** 교회가 개명·이전하면 id가 바뀌므로 `import:source`가 매칭되지 않은 행을 경고한다.

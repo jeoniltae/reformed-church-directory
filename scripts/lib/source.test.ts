@@ -294,3 +294,29 @@ describe("buildRows — 장소 안내(locationNote)", () => {
     expect(rows[0].fixed.locationNote).toBe(true);
   });
 });
+
+// **전화는 빈 교정값으로 지울 수 없다.** `phoneCorrected: ""`는 "고치지 않음"으로 이미 쓰이고 있어서
+// (2026-12-13 기준 21건) 지움은 별도 표시 `phoneRemoved`로 한다.
+describe("buildRows — 전화 지움(phoneRemoved)", () => {
+  it("CSV 행의 전화를 지운다", () => {
+    const { rows } = run([], [{ id: "언약교회-강동구", phoneRemoved: true }]);
+    expect(rows[0].phone).toBe("");
+    expect(rows[0].fixed.phone).toBe(true);
+  });
+
+  it("신규 등록 행의 전화도 지운다", () => {
+    const { rows } = run([addition()], [{ id: "새교회-해운대구", phoneRemoved: true }]);
+    expect(rows[3].phone).toBe("");
+  });
+
+  it("전화 교정값이 있어도 지움이 이긴다 — 교정값은 해제할 때 돌아올 번호로 남는다", () => {
+    const { rows } = run([], [{ id: "언약교회-강동구", phoneCorrected: "070-0000-0000", phoneRemoved: true }]);
+    expect(rows[0].phone).toBe("");
+  });
+
+  it("빈 전화 교정값은 지움이 아니다 — 원본 그대로다", () => {
+    const { rows } = run([], [{ id: "언약교회-강동구", phoneCorrected: "" }]);
+    expect(rows[0].phone).toBe("02-428-3578");
+    expect(rows[0].fixed.phone).toBe(false);
+  });
+});

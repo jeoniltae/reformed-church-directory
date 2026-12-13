@@ -878,8 +878,10 @@
     "subRegion": "수원시",
     "denomination": "합신",
     "denominationGroup": "합신 계열",
-    "phone": "031-212-4184",
-    "updatedAt": "2026-09-07"
+    "notice": {
+      "message": "전화번호가 없는번호라고 해서 삭제하였습니다. 제보 부탁드립니다."
+    },
+    "updatedAt": "2026-12-13"
   },
   {
     "id": "서울개혁교회-동작구",
@@ -1066,7 +1068,8 @@
     "denominationGroup": "대신 계열",
     "phone": "031-354-0379",
     "homepage": "http://afamily.ijesus.net/",
-    "updatedAt": "2026-09-01"
+    "locationNote": "아파트 단지에서 예배를 드린다고 합니다.",
+    "updatedAt": "2026-12-13"
   },
   {
     "id": "덕일교회-김천시",
@@ -1872,5 +1875,22 @@
     "phone": "070-8269-7964",
     "homepage": "https://tscw.tistory.com/",
     "updatedAt": "2026-12-12"
+  },
+  {
+    "id": "은혜의교회-시흥시",
+    "name": "은혜의교회",
+    "region": "경기",
+    "address": "경기도 시흥시 장현능곡로 178 (능곡동)",
+    "pastor": "김정남",
+    "source": "자체 수집",
+    "lat": 37.369609,
+    "lng": 126.809915,
+    "subRegion": "시흥시",
+    "denomination": "고신",
+    "denominationGroup": "고신·고려 계열",
+    "phone": "031-404-2210",
+    "homepage": "http://gracechurch.kr/",
+    "locationNote": "604호",
+    "updatedAt": "2026-12-13"
   }
 ]

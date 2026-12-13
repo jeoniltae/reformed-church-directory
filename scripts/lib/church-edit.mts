@@ -207,7 +207,8 @@ export function describeFixChanges(
   const out: string[] = [];
   // 전화 지움은 문자열 교정 칸이 아니라 따로 적는다. 새 번호와 함께 풀리면 아래 phoneCorrected 줄이 (지움)부터 적는다
   if (patch.phoneRemoved === true) out.push(`전화: ${current.phone || "(없음)"} → (지움)`);
-  if (patch.phoneRemoved === false && !patch.phoneCorrected) {
+  // 빈 phoneCorrected는 새 번호가 아니라 교정 해제다 — 그 줄은 아래 루프가 (지움)부터 적는다
+  if (patch.phoneRemoved === false && patch.phoneCorrected === undefined) {
     out.push(`전화: (지움) → ${phone.restoredPhone || "(없음)"}`);
   }
   for (const [key, label, of] of FIX_LABELS) {

@@ -301,6 +301,10 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
     if (v !== undefined) (patch as Record<string, string>)[key] = v;
   }
   // 전화 지움은 문자열 교정 칸이 아니다 — 빈 --phone=이 이미 "교정 해제"라서 따로 둔다
+  // 두 형식을 함께 주면 어느 쪽인지 알 수 없다 — 한쪽이 조용히 이기지 않게 멈춘다 (2026-12-13 리뷰)
+  if (argv.includes("--no-phone") && flag("no-phone") !== undefined) {
+    die("--no-phone과 --no-phone=<on|off>를 함께 주지 않는다 — 하나만 쓴다.");
+  }
   const noPhone = argv.includes("--no-phone") ? "on" : flag("no-phone");
   if (noPhone !== undefined) {
     if (noPhone !== "on" && noPhone !== "off") die(`--no-phone은 on 또는 off만 받는다 (받은 값: ${noPhone}).`);
@@ -341,6 +345,11 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
   const doc = readDoc<AddressFixesDoc>(ADDRESS_FIXES);
   const existingFix = doc.fixes.find((f) => f.id === row.lookupId);
   const phoneRemovedNow = existingFix?.phoneRemoved === true;
+  // 지운 전화에 빈 --phone=(교정 해제)은 받지 않는다 — 지움이 이겨서 화면은 그대로인데 메모에는
+  // 번호가 돌아온 것처럼 남는다 (2026-12-13 리뷰). 되돌리기와 새 번호는 각자 길이 있다
+  if (phoneRemovedNow && patch.phoneCorrected !== undefined && !patch.phoneCorrected.trim()) {
+    die("전화가 지워져 있다 — 빈 --phone=(교정 해제)은 쓰지 않는다.\n  되돌리려면 --no-phone=off, 새 번호면 --phone=<번호>.");
+  }
   // 지운 전화에 새 번호를 넣으면 지움이 풀린다 — 그대로 두면 새 번호가 구워지지 않는다
   if (patch.phoneCorrected?.trim() && phoneRemovedNow && patch.phoneRemoved === undefined) patch.phoneRemoved = false;
   // 이미 그 상태면 바뀌는 것이 없다 — 근거 없는 교정 행과 메모가 남지 않게 뺀다 (장소 안내와 같은 처리)
@@ -349,6 +358,11 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
     if (!Object.keys(patch).length) {
       die(phoneRemovedNow ? "전화가 이미 지워져 있다." : "전화가 지워져 있지 않다 — 되돌릴 것이 없다.");
     }
+  }
+  // 원래 전화가 없으면 지울 것이 없다 — 근거 없는 교정 행이 생기고 교정 건수에도 잡힌다 (장소 안내와 같은 처리)
+  if (patch.phoneRemoved === true && !row.phone) {
+    delete patch.phoneRemoved;
+    if (!Object.keys(patch).length) die("전화가 이미 없다 — 지울 것이 없다.");
   }
   if (!existingFix) {
     // 새 행에는 원본 값을 참고로 남긴다 — 나중에 무엇을 왜 고쳤는지 대조할 수 있게

@@ -298,6 +298,13 @@ describe("describeFixChanges", () => {
     ).toEqual(["전화: (지움) → 02-새값"]);
   });
 
+  // 빈 전화 교정값은 "새 번호"가 아니라 교정 해제다 — 돌아갈 번호를 기존 교정값으로 적으면 거짓이 된다 (2026-12-13 리뷰)
+  it("지움 해제와 전화 교정 해제가 함께 오면 교정 해제 한 줄만 적는다", () => {
+    expect(
+      describeFixChanges({ phoneRemoved: false, phoneCorrected: "" }, row({ phone: "" }), original, { restoredPhone: "070-교정" }),
+    ).toEqual(["전화: 교정 해제((지움) → 원본 02-원본)"]);
+  });
+
   it("메모·참고 칸은 바뀐 값으로 치지 않는다", () => {
     expect(describeFixChanges({ note: "x", church: "언약교회", phoneHint: "02" }, row(), original)).toEqual([]);
   });

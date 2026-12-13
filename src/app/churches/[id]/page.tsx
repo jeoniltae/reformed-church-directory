@@ -134,8 +134,8 @@ export default async function ChurchDetailPage({
             못 찾는 곳이라, 아래 길찾기를 누르기 전에 읽혀야 한다. 주소보다 진하게 둔
             것도 그래서다. 값이 없으면 줄 자체를 그리지 않는다(빈 안내를 말하지 않는다).
             청록 핀은 목록 카드(ChurchCard)의 주소 핀과 같은 기호다 — `위치`로 바로 읽힌다.
-            상자로 만들지 않은 것은 바로 아래 ChurchNotice(테두리 상자)와 같은 종류로
-            읽히지 않게 하려는 것이다(2026-12-13).
+            ⚠️ **알려진 한계 안내(`ChurchNotice`)와 다른 것이다.** 그쪽은 아래 `교회 정보`
+            카드의 `비고` 줄이다(2026-12-13). 장소 안내는 길찾기 전에 읽혀야 해서 여기 남는다.
           */}
           {church.locationNote && (
             <p className="mt-1 flex gap-1.5 text-t4 font-medium text-foreground">
@@ -146,13 +146,6 @@ export default async function ChurchDetailPage({
               {church.locationNote}
             </p>
           )}
-          {/*
-            안내는 주소 바로 밑에 둔다. 이 안내가 한정하는 대상이 주소이고,
-            헛걸음을 막으려면 아래 길찾기 버튼을 누르기 전에 읽혀야 한다.
-            연락처가 붙는 경우 교회 전화 버튼과 떨어뜨려 두는 효과도 있다 —
-            번호 둘이 붙어 있으면 어디로 걸어야 하는지 헷갈린다.
-          */}
-          {church.notice && <ChurchNotice notice={church.notice} />}
         </div>
 
         {/*
@@ -244,6 +237,8 @@ export default async function ChurchDetailPage({
                   </dd>
                 </div>
               )}
+              {/* 알려진 한계 안내 — 카드 마지막 줄. 이유는 `ChurchNotice` 머리 주석 */}
+              {church.notice && <ChurchNotice notice={church.notice} />}
             </dl>
             {church.updatedAt && (
               <p className="flex items-center justify-between gap-3 border-t border-border bg-muted px-3.5 py-2.5 text-t2 tabular-nums">

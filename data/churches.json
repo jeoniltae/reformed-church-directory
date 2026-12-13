@@ -1875,5 +1875,22 @@
     "phone": "070-8269-7964",
     "homepage": "https://tscw.tistory.com/",
     "updatedAt": "2026-12-12"
+  },
+  {
+    "id": "은혜의교회-시흥시",
+    "name": "은혜의교회",
+    "region": "경기",
+    "address": "경기도 시흥시 장현능곡로 178 (능곡동)",
+    "pastor": "김정남",
+    "source": "자체 수집",
+    "lat": 37.369609,
+    "lng": 126.809915,
+    "subRegion": "시흥시",
+    "denomination": "고신",
+    "denominationGroup": "고신·고려 계열",
+    "phone": "031-404-2210",
+    "homepage": "http://gracechurch.kr/",
+    "locationNote": "604호",
+    "updatedAt": "2026-12-13"
   }
 ]

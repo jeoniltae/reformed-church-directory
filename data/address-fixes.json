@@ -3,6 +3,7 @@
   "fields": {
     "corrected": "교정한 주소. 도로명주소가 가장 좋고 정확한 지번도 무방하다. **교회 주소만 넣는다 — 목회자 자택 주소는 수집하지 않는다**",
     "phoneCorrected": "전화번호가 바뀌었을 때만",
+    "phoneRemoved": "true면 전화를 지운다(phoneCorrected보다 이긴다). **빈 phoneCorrected는 지움이 아니라 '고치지 않음'이다** — npm run church -- edit <교회> --no-phone / --no-phone=off",
     "pastorCorrected": "담임목사가 바뀌었을 때만",
     "homepageCorrected": "홈페이지가 다른 주소로 이전했을 때만. 죽은 링크 판정 뒤에 얹히므로 dead-links.json에 원본 URL이 올라가 있어도 이 값이 이긴다 — 원본이 죽었다는 기록은 그대로 남는다",
     "nameCorrected": "교회가 개명했을 때만. **id가 교회명에서 나오므로 출력 id와 상세 페이지 URL이 함께 바뀐다.** 아래 id 필드는 CSV 값으로 만든 조회용 키라 그대로 둔다",

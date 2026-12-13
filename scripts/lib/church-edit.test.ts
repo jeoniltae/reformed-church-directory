@@ -150,6 +150,26 @@ describe("upsertFix", () => {
     expect(out.fixes[0].corrected).toBe("");
   });
 
+  it("전화 지움은 전화 교정 뒤, 담임목사 앞에 놓인다", () => {
+    const out = upsertFix(doc(), "사랑교회-서초구", { pastorCorrected: "김목사", phoneRemoved: true, phoneCorrected: "02-1" });
+    expect(Object.keys(out.fixes[1])).toEqual(["id", "phoneCorrected", "phoneRemoved", "pastorCorrected"]);
+    expect(out.fixes[1].phoneRemoved).toBe(true);
+  });
+
+  // false를 파일에 남기지 않는다 — 기존 행 모양 그대로 키만 빠진다
+  it("전화 지움 해제(false)는 기존 행에서 키를 지운다", () => {
+    const base = doc();
+    base.fixes[0] = { ...base.fixes[0], phoneRemoved: true, note: "메모" };
+    const out = upsertFix(base, "언약교회-강동구", { phoneRemoved: false });
+    expect(out.fixes[0]).not.toHaveProperty("phoneRemoved");
+    expect(Object.keys(out.fixes[0])).toEqual(["id", "church", "original", "corrected", "note"]);
+  });
+
+  it("새 행에는 전화 지움 해제(false)를 쓰지 않는다", () => {
+    const out = upsertFix(doc(), "사랑교회-서초구", { phoneRemoved: false, phoneCorrected: "02-1" });
+    expect(out.fixes[1]).not.toHaveProperty("phoneRemoved");
+  });
+
   it("원본 문서를 건드리지 않는다", () => {
     const original = doc();
     upsertFix(original, "언약교회-강동구", { corrected: "바뀐 주소" });
@@ -259,6 +279,23 @@ describe("describeFixChanges", () => {
     ]);
     // 이미 없는데 지우면 바뀐 것이 없다
     expect(describeFixChanges({ locationNoteCorrected: "" }, row(), original)).toEqual([]);
+  });
+
+  // 전화는 빈 교정값이 지움이 아니다 — 지움은 phoneRemoved로 따로 온다
+  it("전화 지움은 현재 번호에서 (지움)으로 적는다", () => {
+    expect(describeFixChanges({ phoneRemoved: true }, row(), original)).toEqual(["전화: 02-428-3578 → (지움)"]);
+  });
+
+  it("전화 지움 해제는 (지움)에서 돌아갈 번호로 적는다", () => {
+    expect(describeFixChanges({ phoneRemoved: false }, row({ phone: "" }), original, { restoredPhone: "02-돌아옴" })).toEqual([
+      "전화: (지움) → 02-돌아옴",
+    ]);
+  });
+
+  it("지운 전화에 새 번호를 넣으면 (지움)에서 새 번호로 한 줄만 적는다", () => {
+    expect(
+      describeFixChanges({ phoneRemoved: false, phoneCorrected: "02-새값" }, row({ phone: "" }), original, { restoredPhone: "02-옛값" }),
+    ).toEqual(["전화: (지움) → 02-새값"]);
   });
 
   it("메모·참고 칸은 바뀐 값으로 치지 않는다", () => {

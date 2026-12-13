@@ -71,7 +71,7 @@ const USAGE = `교회 데이터 등록·수정·삭제
 
   npm run church -- find   <검색어>
   npm run church -- add    --name= --region= --subRegion= --address= [--pastor= --denomination= --phone= --homepage= --location-note= --source-note=]
-  npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= --name= --subRegion= --region= --denomination= --location-note= --note=]
+  npm run church -- edit   <검색어> [--address= --phone= --pastor= --homepage= --name= --subRegion= --region= --denomination= --location-note= --no-phone[=on|off] --note=]
   npm run church -- remove <검색어> --reason=
   npm run church -- notice <검색어> --message= [--contact-label= --contact-phone= --reason=]
 
@@ -81,6 +81,8 @@ const USAGE = `교회 데이터 등록·수정·삭제
 edit의 --note=는 덮어쓰지 않는다 — 기존 메모 뒤에 "[날짜] 바뀐 값 — 메모"로 쌓인다.
 --location-note=는 상세 화면 주소 아래에 공개되는 장소 안내다 — 장소에 관한 사실 한 문장, ${LOCATION_NOTE_MAX}자까지, 동·호수 금지.
   edit에서 빈 값(--location-note=)은 다른 칸과 달리 "원본으로"가 아니라 지움이다.
+edit에서 전화를 지우려면 --no-phone(=on)이다. 빈 값(--phone=)은 지움이 아니라 교정 해제다.
+  --no-phone=off는 지움을 풀어 지우기 전 번호(전화 교정값, 없으면 원본)로 돌린다. 새 번호(--phone=)를 넣어도 풀린다.
 edit의 --denomination=은 판정표(${DENOMINATIONS})에 있는 원본 표기만 받는다. 새 교단은 판정이 먼저다.`;
 
 // ── 공용 ─────────────────────────────────────────────────────────────────
@@ -298,6 +300,15 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
     const v = flag(cli);
     if (v !== undefined) (patch as Record<string, string>)[key] = v;
   }
+  // 전화 지움은 문자열 교정 칸이 아니다 — 빈 --phone=이 이미 "교정 해제"라서 따로 둔다
+  const noPhone = argv.includes("--no-phone") ? "on" : flag("no-phone");
+  if (noPhone !== undefined) {
+    if (noPhone !== "on" && noPhone !== "off") die(`--no-phone은 on 또는 off만 받는다 (받은 값: ${noPhone}).`);
+    patch.phoneRemoved = noPhone === "on";
+  }
+  if (patch.phoneRemoved === true && patch.phoneCorrected?.trim()) {
+    die("--phone=<번호>와 --no-phone은 함께 주지 않는다 — 지울지 새 번호로 바꿀지 하나만 고른다.");
+  }
   if (!Object.keys(patch).length) die(`고칠 값이 없다.\n\n${USAGE}`);
 
   // add와 달리 경고로 넘기지 않고 멈춘다 — 교정은 기존 교회의 배지·묶음을 바꾸므로 판정표에
@@ -328,11 +339,22 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
   }
 
   const doc = readDoc<AddressFixesDoc>(ADDRESS_FIXES);
-  if (!doc.fixes.some((f) => f.id === row.lookupId)) {
+  const existingFix = doc.fixes.find((f) => f.id === row.lookupId);
+  const phoneRemovedNow = existingFix?.phoneRemoved === true;
+  // 지운 전화에 새 번호를 넣으면 지움이 풀린다 — 그대로 두면 새 번호가 구워지지 않는다
+  if (patch.phoneCorrected?.trim() && phoneRemovedNow && patch.phoneRemoved === undefined) patch.phoneRemoved = false;
+  // 이미 그 상태면 바뀌는 것이 없다 — 근거 없는 교정 행과 메모가 남지 않게 뺀다 (장소 안내와 같은 처리)
+  if (patch.phoneRemoved !== undefined && patch.phoneRemoved === phoneRemovedNow) {
+    delete patch.phoneRemoved;
+    if (!Object.keys(patch).length) {
+      die(phoneRemovedNow ? "전화가 이미 지워져 있다." : "전화가 지워져 있지 않다 — 되돌릴 것이 없다.");
+    }
+  }
+  if (!existingFix) {
     // 새 행에는 원본 값을 참고로 남긴다 — 나중에 무엇을 왜 고쳤는지 대조할 수 있게
     patch.church = row.name;
     if (patch.corrected !== undefined) patch.original = row.rawAddress;
-    if (patch.phoneCorrected !== undefined) patch.phoneHint = row.phone;
+    if (patch.phoneCorrected !== undefined || patch.phoneRemoved) patch.phoneHint = row.phone;
     if (patch.pastorCorrected !== undefined) patch.pastorHint = row.pastor;
     if (patch.homepageCorrected !== undefined) patch.homepageHint = row.homepage;
   }
@@ -348,7 +370,9 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
   } catch {
     original = undefined; // 교정 해제 기록이 "원본 (없음)"이 될 뿐이다
   }
-  const changes = describeFixChanges(patch, row, original);
+  const changes = describeFixChanges(patch, row, original, {
+    restoredPhone: existingFix?.phoneCorrected?.trim() || original?.phone,
+  });
 
   const next = upsertFix(doc, row.lookupId, patch, { date: today, changes });
   const fixes = new Map<string, FixEntry>(next.fixes.map((f) => [f.id, f]));
@@ -365,6 +389,9 @@ function cmdEdit(base: BuildInput, rows: SourceRow[]): void {
     console.log(`  ${cli}: ${v === "" ? cleared : v}`);
   }
   // 덮어쓰지 않고 쌓는다 — 저장될 최종 메모를 보여줘야 미리보기(--dry-run)로 확인할 수 있다
+  if (patch.phoneRemoved !== undefined) {
+    console.log(`  no-phone: ${patch.phoneRemoved ? "(지움)" : `(해제 → ${updated.phone || "(없음)"})`}`);
+  }
   const savedNote = next.fixes.find((f) => f.id === row.lookupId)?.note;
   const prevNote = doc.fixes.find((f) => f.id === row.lookupId)?.note;
   if (savedNote !== undefined && savedNote !== prevNote) console.log(`  note: ${savedNote}`);

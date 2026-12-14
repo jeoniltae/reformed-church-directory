@@ -559,6 +559,17 @@
       "phoneHint": "031-212-4184",
       "phoneRemoved": true,
       "note": "[2026-12-13] 전화: 031-212-4184 → (지움) — [정보 수정] 우만교회-수원시 (Issue #50) 없는 번호라고 제보를 받아 전화번호를 지움."
+    },
+    {
+      "id": "울산언약교회-북구",
+      "church": "울산언약교회",
+      "original": "울산시 북구 화봉동 886-3번지(1층)",
+      "corrected": "울산 울주군 범서읍 천상3길 26-5",
+      "phoneHint": "052-283-1366",
+      "phoneRemoved": true,
+      "homepageHint": "cafe.daum.net/007bell",
+      "homepageCorrected": "https://www.instagram.com/ucrc2002/",
+      "note": "[2026-12-14] 전화: 052-283-1366 → (지움), 주소: 울산시 북구 화봉동 886-3번지(1층) → 울산 울주군 범서읍 천상3길 26-5, 홈페이지: cafe.daum.net/007bell → https://www.instagram.com/ucrc2002/ — Issue #54 제보 메일이 와서 정보 수정"
     }
   ]
 }

@@ -54,6 +54,14 @@ const nextConfig: NextConfig = {
         destination: "/churches/%EC%86%94%EB%A6%AC%EB%8D%B0%EC%98%A4%EA%B8%80%EB%A1%9C%EB%A6%AC%EC%95%84%EA%B5%90%ED%9A%8C-%EC%9D%98%EC%A0%95%EB%B6%80%EC%8B%9C",
         permanent: true,
       },
+      {
+        // /churches/울산언약교회-북구 → /churches/울산언약교회-울주군
+        // 울산 북구 화봉동 → 울산 울주군 범서읍 천상3길 이전 (2026-12-14, Issue #54 제보).
+        // 경위는 data/address-fixes.json의 `울산언약교회-북구` 행 참조.
+        source: "/churches/%EC%9A%B8%EC%82%B0%EC%96%B8%EC%95%BD%EA%B5%90%ED%9A%8C-%EB%B6%81%EA%B5%AC",
+        destination: "/churches/%EC%9A%B8%EC%82%B0%EC%96%B8%EC%95%BD%EA%B5%90%ED%9A%8C-%EC%9A%B8%EC%A3%BC%EA%B5%B0",
+        permanent: true,
+      },
     ];
   },
 };

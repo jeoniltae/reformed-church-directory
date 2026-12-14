@@ -569,8 +569,9 @@
       "phoneRemoved": true,
       "homepageHint": "cafe.daum.net/007bell",
       "homepageCorrected": "https://www.instagram.com/ucrc2002/",
-      "note": "[2026-12-14] 전화: 052-283-1366 → (지움), 주소: 울산시 북구 화봉동 886-3번지(1층) → 울산 울주군 범서읍 천상3길 26-5, 홈페이지: cafe.daum.net/007bell → https://www.instagram.com/ucrc2002/ — Issue #54 제보 메일이 와서 정보 수정 · [2026-12-14] 교단: (없음) → 합신 — 판정 요청서 2026-12-14-변경-울산언약교회",
-      "denominationCorrected": "합신"
+      "note": "[2026-12-14] 전화: 052-283-1366 → (지움), 주소: 울산시 북구 화봉동 886-3번지(1층) → 울산 울주군 범서읍 천상3길 26-5, 홈페이지: cafe.daum.net/007bell → https://www.instagram.com/ucrc2002/ — Issue #54 제보 메일이 와서 정보 수정 · [2026-12-14] 교단: (없음) → 합신 — 판정 요청서 2026-12-14-변경-울산언약교회 · [2026-12-14] 시군구: 북구 → 울주군 — Issue #54 — 주소 이전(북구→울주군)에 맞춰 시군구 교정",
+      "denominationCorrected": "합신",
+      "subRegionCorrected": "울주군"
     }
   ]
 }

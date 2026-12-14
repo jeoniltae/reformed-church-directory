@@ -3976,7 +3976,39 @@
       },
       "status": "ok",
       "reason": "정상"
+    },
+    {
+      "id": "울산언약교회-울주군",
+      "name": "울산언약교회",
+      "original": {
+        "address": "울산 울주군 범서읍 천상3길 26-5",
+        "region": "울산",
+        "subRegion": "울주군"
+      },
+      "totalCount": 1,
+      "matched": {
+        "roadAddr": "울산광역시 울주군 범서읍 천상3길 26-5",
+        "jibunAddr": "울산광역시 울주군 범서읍 천상리 647-6",
+        "zipNo": "44930",
+        "siNm": "울산광역시",
+        "sggNm": "울주군",
+        "coordParams": {
+          "admCd": "3171025922",
+          "rnMgtSn": "317104320002",
+          "udrtYn": "0",
+          "buldMnnm": "26",
+          "buldSlno": "5"
+        },
+        "coord": {
+          "lat": 35.561673,
+          "lng": 129.227511,
+          "entX": 1156561.1868986667,
+          "entY": 1730891.2774522002
+        }
+      },
+      "status": "ok",
+      "reason": "정상"
     }
   ],
-  "coordsCheckedAt": "2026-12-14T11:32:03.417Z"
+  "coordsCheckedAt": "2026-12-14T11:48:05.387Z"
 }

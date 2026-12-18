@@ -2,7 +2,9 @@
 // 제보 폼 — Server Action으로 GitHub Issues에 등록한다
 
 import { Check, Info } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState, useSyncExternalStore } from "react";
+import { NAV_FORWARD } from "@/components/shared/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -183,14 +185,41 @@ export function ReportForm() {
             aria-hidden
             className="mt-0.5 size-4 shrink-0 text-primary"
           />
-          <p className="text-t4 text-muted-foreground">
-            교회 등록을 요청하실 때는{" "}
-            <span className="font-semibold text-foreground">
-              교회명, 주소, 교단, 담임목사
-            </span>
-            를 꼭 같이 적어 주세요. 따로 여쭤볼 방법이 없어서 빠진 항목이 있으면
-            등록하기 어렵습니다.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            {/*
+              **수록 범위를 요청하는 자리에서 먼저 알린다** (2026-12-18). 첫 범위 밖
+              요청(성결교단)이 왔는데 답할 연락처가 없어 사양 이유를 전할 수 없었다.
+              보내기 전에 스스로 거를 수 있어야 한다.
+
+              교단 이름을 나열하지 않고 신앙고백으로 말한다 — 이름 목록은 교단이 늘
+              때마다 낡고, 실제 판단 기준(CLAUDE.md "수집 범위")도 신앙고백이다.
+              `장로교·개혁교회`가 개혁침례교(1689 런던 신앙고백)를 범위 밖으로 가른다.
+              ⚠️ 받지 않는 교단을 이름으로 적지 않는다 — 평가처럼 읽힌다.
+            */}
+            <p className="text-t4 text-muted-foreground">
+              이 사이트는{" "}
+              <span className="font-semibold text-foreground">
+                웨스트민스터 신앙고백이나 하이델베르크·벨직·도르트 신조를 고백하는
+                장로교회·개혁교회
+              </span>
+              만 싣습니다.{" "}
+              <Link
+                href="/about"
+                transitionTypes={NAV_FORWARD}
+                className="text-foreground underline underline-offset-2"
+              >
+                수록 범위 보기
+              </Link>
+            </p>
+            <p className="text-t4 text-muted-foreground">
+              교회 등록을 요청하실 때는{" "}
+              <span className="font-semibold text-foreground">
+                교회명, 주소, 교단, 담임목사
+              </span>
+              를 꼭 같이 적어 주세요. 따로 여쭤볼 방법이 없어서 빠진 항목이 있으면
+              등록하기 어렵습니다.
+            </p>
+          </div>
         </div>
         {/*
           **`field-sizing-fixed`가 핵심이다.** shadcn `Textarea`에 `field-sizing-content`가

@@ -429,6 +429,19 @@
       "addedAt": "2026-12-13",
       "sourceNote": "제보 메일: [교회 등록 요청] 교회 미지정 (Issue #51)",
       "locationNote": "604호"
+    },
+    {
+      "region": "서울",
+      "subRegion": "송파구",
+      "name": "예수로사는교회",
+      "pastor": "한유진",
+      "denomination": "합동",
+      "phone": "",
+      "address": "서울 송파구 오금로57길 22",
+      "homepage": "https://www.yesooro.org/",
+      "addedAt": "2026-12-23",
+      "sourceNote": "제보 메일(Issue #58)",
+      "locationNote": "2층"
     }
   ]
 }

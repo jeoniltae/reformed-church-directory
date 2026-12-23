@@ -1893,5 +1893,21 @@
     "homepage": "http://gracechurch.kr/",
     "locationNote": "604호",
     "updatedAt": "2026-12-13"
+  },
+  {
+    "id": "예수로사는교회-송파구",
+    "name": "예수로사는교회",
+    "region": "서울",
+    "address": "서울특별시 송파구 오금로57길 22 (거여동)",
+    "pastor": "한유진",
+    "source": "자체 수집",
+    "lat": 37.495576,
+    "lng": 127.143689,
+    "subRegion": "송파구",
+    "denomination": "합동",
+    "denominationGroup": "합동 계열",
+    "homepage": "https://www.yesooro.org/",
+    "locationNote": "2층",
+    "updatedAt": "2026-12-23"
   }
 ]

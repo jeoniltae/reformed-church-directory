@@ -1,6 +1,6 @@
 {
   "note": "도로명주소 검색 API 조회 결과. import-source가 status가 'ok'인 건만 address를 roadAddr로 교체한다. 후보가 여럿이어도 원본과 글자까지 일치하는 것이 유일하면 ok로 확정한다(totalCount>1이면서 ok인 건이 그것이다). 그런 후보가 없거나 둘 이상이면 1순위가 맞다는 보장이 없어 multiple로 두고 원본을 유지한다. 좌표 단계는 coordParams를 그대로 쓴다. coordParams가 이전 실행과 같으면 좌표를 그대로 이어받으므로 주소를 다시 조회해도 좌표 API를 다시 부르지 않는다 — 일부러 다시 받으려면 --refresh-coords를 준다.",
-  "checkedAt": "2026-12-14",
+  "checkedAt": "2026-12-23",
   "entries": [
     {
       "id": "언약교회-하남시",
@@ -4008,7 +4008,39 @@
       },
       "status": "ok",
       "reason": "정상"
+    },
+    {
+      "id": "예수로사는교회-송파구",
+      "name": "예수로사는교회",
+      "original": {
+        "address": "서울 송파구 오금로57길 22",
+        "region": "서울",
+        "subRegion": "송파구"
+      },
+      "totalCount": 2,
+      "matched": {
+        "roadAddr": "서울특별시 송파구 오금로57길 22 (거여동)",
+        "jibunAddr": "서울특별시 송파구 거여동 178-123",
+        "zipNo": "05744",
+        "siNm": "서울특별시",
+        "sggNm": "송파구",
+        "coordParams": {
+          "admCd": "1171011300",
+          "rnMgtSn": "117104169411",
+          "udrtYn": "0",
+          "buldMnnm": "22",
+          "buldSlno": "0"
+        },
+        "coord": {
+          "lat": 37.495576,
+          "lng": 127.143689,
+          "entX": 968503.7436440669,
+          "entY": 1944095.1100320672
+        }
+      },
+      "status": "ok",
+      "reason": "후보 2건 중 원본 주소와 정확히 일치하는 1건"
     }
   ],
-  "coordsCheckedAt": "2026-12-14T11:48:05.387Z"
+  "coordsCheckedAt": "2026-12-23T14:41:48.745Z"
 }

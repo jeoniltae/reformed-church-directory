@@ -1,14 +1,16 @@
-// 안정성 검사 중 기계로 판정되는 것 — 화면 스모크와 데이터 무결성. 읽기만 하고 아무것도 고치지 않는다
+// 안정성 검사 중 기계로 판정되는 것 — 화면 스모크, 데이터 무결성, 화면 전환 코드. 읽기만 하고 아무것도 고치지 않는다
 //
 //   node .claude/skills/stability-check/check.mjs smoke http://localhost:3210
 //   node .claude/skills/stability-check/check.mjs data <비교할 커밋>
+//   node .claude/skills/stability-check/check.mjs links
 //
 // 저장소 루트에서 실행한다. 실패가 하나라도 있으면 exit 1이다.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import ts from "typescript";
 
 const [mode, arg] = process.argv.slice(2);
 const failures = [];
@@ -112,10 +114,62 @@ async function data(ref) {
   for (const id of excluded) if (now.has(id)) fail(`제외한 교회가 되살아났다: ${id}`);
 }
 
+/** 전환이 조용히 죽는 코드를 찾는다 — 방향 없는 링크, 래퍼 없는 화면, 풀린 탭바 */
+function links() {
+  const files = globSync("src/**/*.tsx").map((file) => file.replaceAll("\\", "/"));
+  let count = 0;
+
+  for (const file of files) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(file, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const tags = new Set();
+
+    const visit = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText();
+        tags.add(tag);
+        if (tag === "Link") {
+          count++;
+          const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+          const types = node.attributes.properties.find(
+            (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === "transitionTypes",
+          );
+          if (!types) fail(`transitionTypes 없는 링크: ${file}:${line}`);
+          else if (/["'`]/.test(types.initializer?.getText() ?? "")) {
+            fail(`방향 문자열을 직접 썼다(NAV_* 상수를 쓴다): ${file}:${line}`);
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+
+    if (/\/(page|not-found|error)\.tsx$/.test(file) && !tags.has("PageTransition")) {
+      fail(`PageTransition으로 감싸지 않은 화면: ${file}`);
+    }
+    if (file.endsWith("/layout.tsx") && tags.has("PageTransition")) {
+      fail(`PageTransition이 레이아웃에 있다 — 전환이 통째로 죽는다: ${file}`);
+    }
+  }
+
+  // 0건이면 검사가 헛돈 것이다
+  if (!count) fail("링크를 하나도 찾지 못했다");
+  if (!readFileSync("src/components/shared/BottomTabBar.tsx", "utf8").includes("vt-tab-bar")) {
+    fail("탭바에 vt-tab-bar 클래스가 없다 — 내용과 함께 밀려난다");
+  }
+  console.log(`화면 전환 코드: 파일 ${files.length}개, 링크 ${count}개`);
+}
+
 if (mode === "smoke" && arg) await smoke(arg);
 else if (mode === "data" && arg) await data(arg);
+else if (mode === "links") links();
 else {
-  console.error("사용법: check.mjs smoke <서버 주소> | data <비교할 커밋>");
+  console.error("사용법: check.mjs smoke <서버 주소> | data <비교할 커밋> | links");
   process.exit(2);
 }
 

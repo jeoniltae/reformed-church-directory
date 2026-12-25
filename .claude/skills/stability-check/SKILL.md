@@ -5,7 +5,7 @@ description: 기능 추가·수정 뒤 "실패해도 버티는가"와 "다른 �
 
 # 안정성 검사
 
-테스트·린트·타입·빌드, 콘솔 에러, 넘침·터치 크기는 feature-workflow의 VERIFY가 본다. **여기서는 그 밖의 것만 본다** — 바꾸지 않은 화면의 회귀, 외부 서비스 실패, 경계 데이터, 반복 조작, 데이터 무결성.
+테스트·린트·타입·빌드, 콘솔 에러, 넘침·터치 크기는 feature-workflow의 VERIFY가 본다. **여기서는 그 밖의 것만 본다** — 바꾸지 않은 화면의 회귀, 외부 서비스 실패, 경계 데이터, 반복 조작, 데이터 무결성, 화면 전환 애니메이션.
 
 검사만 한다. **실패를 찾아도 이 스킬 안에서 고치지 않는다** — 보고하고, 고치는 일은 부른 쪽이 정한다.
 
@@ -24,8 +24,9 @@ description: 기능 추가·수정 뒤 "실패해도 버티는가"와 "다른 �
 | 앱에 영향이 있는 것 전부(`src/`·`data/`·`next.config.ts`·의존성) | **2 스모크 (항상)** |
 | 지도·내 위치·제보, 외부 호출 | 3 실패 상황 |
 | 교회 표시·검색·필터·랜딩, `Church` 타입 | 4 경계 데이터 |
-| 폼·모달·시트·지도 조작·화면 전환 | 5 반복 조작 |
+| 폼·모달·시트·지도 조작 | 5 반복 조작 |
 | `data/`, `scripts/`의 생성 경로 | 6 데이터 무결성 |
+| `src/`, `next.config.ts`, 의존성(`next`·`react`) | **7 화면 전환** |
 
 공용 컴포넌트(`src/components/`)·`layout.tsx`·`globals.css`를 바꿨으면 **그것을 쓰는 화면에 맞춰** 3~5도 고른다. 문서나 로컬 전용 도구만 바꿨으면 전부 `해당 없음`이다.
 
@@ -62,6 +63,8 @@ node .claude/skills/stability-check/check.mjs smoke http://localhost:3210
 | 위치 권한 거부 | `eval`로 `navigator.geolocation.getCurrentPosition=(ok,no)=>no({code:1})` → `내 위치로 이동` 클릭. `code:3`이면 시간 초과 | 권한 허용 안내(`code:1`) / 확인하지 못했다는 안내(`code:3`). 버튼을 다시 누를 수 있다 |
 | 제보 접수 실패 | **토큰을 비운 서버에서** 내용을 채워 보내기 | 접수할 수 없다는 안내가 나온다. **쓴 내용이 남아 있고** 다시 보낼 수 있다 |
 
+`error.tsx`·`global-error.tsx`를 바꿨으면 임시로 예외를 던져 두 화면을 본다. **클라이언트에서만 던진다** — 서버에서 던지면 정적 생성이 막혀 빌드가 죽는다. 확인 뒤 임시 코드를 지우고 **다시 빌드해** 나머지 검사를 돌린다.
+
 새 외부 호출을 추가했으면 그 실패도 같은 기준으로 만들어 본다.
 
 ## 4. 경계 데이터
@@ -91,6 +94,23 @@ node .claude/skills/stability-check/check.mjs data origin/main
 사라진 id(제외 기록이나 리다이렉트가 없는 것), 중복 id, 되살아난 제외 교회를 잡는다. 비교 기준은 지금 배포된 `origin/main`이다. **로컬 `main`은 낡아 있을 수 있어 쓰지 않는다.**
 
 건수와 새 id 목록이 **이번에 하려던 변경과 맞는지**는 사람이 읽고 판단한다. 스크립트는 의도를 모른다. `import:source --strict`는 VERIFY에서 돌린다.
+
+## 7. 화면 전환
+
+애니메이션은 **죽어도 에러가 없다.** 빌드도 스모크도 통과하므로 따로 잰다.
+
+```bash
+node .claude/skills/stability-check/check.mjs links
+agent-browser open http://localhost:3210/
+agent-browser eval "$(cat .claude/skills/stability-check/transition-probe.js)"
+```
+
+- `links` — 방향(`transitionTypes`) 없는 `<Link>`, 문자열로 직접 쓴 방향, `PageTransition` 없는 화면, 레이아웃으로 올라간 래퍼, 사라진 `vt-tab-bar`를 찾는다
+- `transition-probe.js` — 홈 → 검색 → 상세 → 홈으로 실제 이동하며 슬라이드의 **실행 여부와 방향**을 잰다. `통과: true`여야 한다. `확인 불가`가 나오면 그대로 적는다
+- **새 화면이나 새 진입 링크를 추가했으면** 그 이동도 잰다. 스크립트의 `MOVES`를 임시로 바꿔 넣고 파일은 되돌린다
+- 잔상·끊김·자연스러움은 재지 못한다. 전환 CSS나 `PageTransition`을 바꿨으면 실기기 확인을 "사람이 할 확인"에 남긴다
+
+규칙의 이유는 CLAUDE.md "화면 전환"에 있다.
 
 ## 알려진 문제
 

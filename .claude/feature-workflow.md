@@ -35,8 +35,10 @@ base_branch: main  # 작업은 dev, main push가 곧 Vercel 배포다
 - 로컬 전용 도구를 바꿨으면 그 도구를 직접 띄워 시나리오대로 조작한다. 시험으로 쓴 `data/` 변경은 확인 후 되돌린다
 - 화면 확인 폭: **375px · 1280px** (`docs/ui-checklist.md` "원칙"의 기준이 375px이다)
 - 헤드리스 브라우저로는 잡히지 않는 것이 있다(UA 스타일시트 — `::-webkit-search-cancel-button` 등, CLAUDE.md "화면 확인"). 입력창처럼 브라우저 기본 스타일이 끼는 UI를 바꿨으면 `npm run dev` + LAN IP로 **실기기 확인을 사용자에게 요청**하고 종료 보고에 "사람이 할 확인"으로 남긴다
+- 마지막에 `stability-check` 스킬을 호출한다 — 다른 화면의 회귀와 실패 상황을 본다. 이번 변경이 만든 실패가 있으면 `검증 완료`로 바꾸지 않는다
 
 ## REVIEW
+- 리뷰에서 코드를 고쳤으면 검증 명령에 더해 `stability-check`도 다시 돌린다(고친 파일에 해당하는 검사와 스모크)
 - ⚠️ `.git/info/exclude` 대상 파일은 **git diff에 나오지 않는다** — 이번 변경이 그 파일들을 건드렸으면 리뷰 대상에 명시적으로 넣는다
 - public 저장소다 — diff에 실제 연락처·민감정보·`.env.local` 값이 없는지 본다
 

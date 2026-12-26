@@ -275,7 +275,7 @@ const DOES = [
   // 만드는 줄이다 (2026-09-12). 그 문장만 있으면 사용자는 목록 순서가 무엇인지
   // 알 수 없어 추천순으로 읽는다. 기준을 밝히면 화면에서 직접 확인할 수 있다.
   // ⚠️ 정렬 규칙을 바꾸면 이 문장도 함께 고친다 —
-  // `src/features/churches/data.ts`의 `compareChurches`가 실제 구현이다.
+  // `src/features/churches/data.ts`의 `compareChurches`가 실제 구현이다. `/churches` 목록 위 안내도 같은 문구다.
   "목록은 지역·시군구·교회명 가나다순으로 보여줍니다 — 노출 순서에 어떤 평가도 반영하지 않습니다.",
 ];
 

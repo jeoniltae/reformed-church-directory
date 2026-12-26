@@ -1909,5 +1909,39 @@
     "homepage": "https://www.yesooro.org/",
     "locationNote": "2층",
     "updatedAt": "2026-12-23"
+  },
+  {
+    "id": "은가람개혁교회-강동구",
+    "name": "은가람개혁교회",
+    "region": "서울",
+    "address": "서울특별시 강동구 양재대로89길 16 (성내동, 파크프라자)",
+    "pastor": "이문수",
+    "source": "자체 수집",
+    "lat": 37.526883,
+    "lng": 127.134696,
+    "subRegion": "강동구",
+    "denomination": "합동",
+    "denominationGroup": "합동 계열",
+    "phone": "010-9241-0459",
+    "homepage": "https://www.erpc.kr/",
+    "locationNote": "2층 202,203호",
+    "updatedAt": "2026-12-26"
+  },
+  {
+    "id": "의정부-동행교회-의정부시",
+    "name": "의정부 동행교회",
+    "region": "경기",
+    "address": "경기도 의정부시 승지로 4 (민락동)",
+    "pastor": "박준우",
+    "source": "자체 수집",
+    "lat": 37.738579,
+    "lng": 127.089718,
+    "subRegion": "의정부시",
+    "denomination": "합동",
+    "denominationGroup": "합동 계열",
+    "phone": "0506-592-5367",
+    "homepage": "https://uijeongbu-donghaeng-church.uijeongbu-donghaeng-church.workers.dev/",
+    "locationNote": "두영빌딩 5층",
+    "updatedAt": "2026-12-26"
   }
 ]

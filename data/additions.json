@@ -442,6 +442,32 @@
       "addedAt": "2026-12-23",
       "sourceNote": "제보 메일(Issue #58)",
       "locationNote": "2층"
+    },
+    {
+      "region": "서울",
+      "subRegion": "강동구",
+      "name": "은가람개혁교회",
+      "pastor": "이문수",
+      "denomination": "합동",
+      "phone": "010-9241-0459",
+      "address": "서울특별시 강동구 양재대로 89길 16 파크프라자",
+      "homepage": "https://www.erpc.kr/",
+      "addedAt": "2026-12-26",
+      "sourceNote": "자체 수집",
+      "locationNote": "2층 202,203호"
+    },
+    {
+      "region": "경기",
+      "subRegion": "의정부시",
+      "name": "의정부 동행교회",
+      "pastor": "박준우",
+      "denomination": "합동",
+      "phone": "050-6592-5367",
+      "address": "경기도 의정부시 승지로 4",
+      "homepage": "https://uijeongbu-donghaeng-church.uijeongbu-donghaeng-church.workers.dev/",
+      "addedAt": "2026-12-26",
+      "sourceNote": "자체 수집",
+      "locationNote": "두영빌딩 5층"
     }
   ]
 }

@@ -1,7 +1,7 @@
 "use client";
 // 교회 목록 화면의 컨테이너 — 검색어·지역 상태를 들고 검색바·지역칩·카드 목록을 조합한다
 
-import { SearchX } from "lucide-react";
+import { Info, SearchX } from "lucide-react";
 import Link from "next/link";
 import {
   startTransition,
@@ -239,6 +239,19 @@ export function ChurchDirectory({ churches }: { churches: Church[] }) {
               <span aria-hidden>😊</span>
             </p>
           </ViewTransition>
+
+          {/*
+            정렬 기준 안내 — 설명할 수 없는 순서는 추천순으로 읽힌다.
+            ⚠️ 정렬 규칙(`data.ts`의 `compareChurches`)을 바꾸면 이 문장과
+            `/about`의 같은 문장도 함께 고친다.
+
+            **위 결과 안내와 `<div>`로 묶지 않고 음수 마진으로 붙인다.** 묶으면
+            `<ViewTransition>`이 DOM 노드 안쪽으로 들어가 `enter`/`exit`가 죽는다.
+          */}
+          <p className="-mt-3 flex items-center gap-1 text-t2 text-muted-foreground">
+            <Info aria-hidden className="size-3 shrink-0" />
+            지역·시군구·교회명 가나다순
+          </p>
 
           <ul className="flex flex-col gap-2">
             {results.map((church, index) => (

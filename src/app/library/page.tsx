@@ -50,7 +50,7 @@ export default function LibraryPage() {
         </p>
 
         <section className="mt-6 flex gap-5 rounded-lg border border-border bg-card p-5">
-          <BookCover volume="Ⅰ" title={BOOK_TITLE} />
+          <BookCover volume={1} title={BOOK_TITLE} />
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="text-t4 font-semibold text-muted-foreground">
               첫 번째 책

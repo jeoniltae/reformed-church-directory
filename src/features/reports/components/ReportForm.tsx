@@ -216,8 +216,9 @@ export function ReportForm() {
               <span className="font-semibold text-foreground">
                 교회명, 주소, 교단, 담임목사
               </span>
-              를 꼭 같이 적어 주세요. 따로 여쭤볼 방법이 없어서 빠진 항목이 있으면
-              등록하기 어렵습니다.
+              를 꼭 같이 적어 주세요. 전화번호와 교회 홈페이지(SNS, 유튜브, 기타
+              주소도 가능)가 있으면 함께 적어 주세요. 따로 여쭤볼 방법이 없어서
+              빠진 항목이 있으면 등록하기 어렵습니다.
             </p>
           </div>
         </div>

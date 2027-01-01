@@ -3,6 +3,7 @@
 // **번호를 붙이지 않는다** — `1장`·`2장`은 교단의 순위로 읽힌다.
 // 공개한 글만 링크다. 집필 중인 글은 화면이 없으므로 글자로만 둔다.
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { NAV_FORWARD } from "@/components/shared/PageTransition";
 import {
@@ -53,7 +54,10 @@ function Row({ article }: { article: Article }) {
       className={`${ROW} rounded-lg outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted`}
     >
       {text}
-      <span className="shrink-0 text-t4 font-semibold text-primary">읽기</span>
+      <span className="inline-flex shrink-0 items-center gap-0.5 text-t4 font-semibold text-primary">
+        읽기
+        <ChevronRight className="size-4" aria-hidden />
+      </span>
     </Link>
   );
 }

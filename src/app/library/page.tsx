@@ -2,6 +2,7 @@
 //
 // 지금은 책이 한 권이라 표지와 차례를 바로 펼쳐 둔다. 책이 늘면 그때 목록을 둔다.
 
+import { MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataNotice } from "@/components/shared/DataNotice";
@@ -87,8 +88,9 @@ export default function LibraryPage() {
           <Link
             href={`/report?kind=${encodeURIComponent("기타")}`}
             transitionTypes={NAV_FORWARD}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-t4 font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-t4 font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
+            <MessageSquare className="size-4" aria-hidden />
             제안하기
           </Link>
         </div>

@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { NAV_FORWARD } from "@/components/shared/PageTransition";
+import { DenominationMap } from "./DenominationMap";
 
 const LINK_CLASS =
   "rounded-sm underline decoration-muted-foreground/50 underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -36,9 +37,19 @@ const COMPONENTS: Components = {
       {children}
     </h2>
   ),
-  p: ({ children }) => (
-    <p className="mt-3 text-t5 leading-7 text-foreground">{children}</p>
-  ),
+  // 그림만 있는 문단은 `<p>`를 벗긴다 — 관계도는 문단 안에 둘 수 없는 요소다
+  p: ({ node, children }) => {
+    const only = node?.children.length === 1 ? node.children[0] : undefined;
+    if (only?.type === "element" && only.tagName === "img") return children;
+    return (
+      <p className="mt-3 text-t5 leading-7 text-foreground">{children}</p>
+    );
+  },
+  // 원고에 넣을 수 있는 그림은 관계도 하나다. 다른 그림을 적으면 빌드가 멈춘다
+  img: ({ src }) => {
+    if (src !== "denomination-map") throw new Error(`모르는 그림: ${src}`);
+    return <DenominationMap />;
+  },
   ul: ({ children }) => (
     <ul className="mt-3 list-disc space-y-1 pl-5 text-t5 leading-7 text-foreground">
       {children}

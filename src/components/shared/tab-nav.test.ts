@@ -14,7 +14,8 @@ const SEARCH: TabScope = {
   owns: ["/region", "/denomination"],
 };
 const MAP: TabScope = { href: "/map" };
-const TABS = [HOME, SEARCH, MAP];
+const LIBRARY: TabScope = { href: "/library" };
+const TABS = [HOME, SEARCH, MAP, LIBRARY];
 
 const indexOf = (pathname: string) =>
   TABS.findIndex((tab) => isCurrentTab(tab, pathname));
@@ -35,6 +36,11 @@ describe("isCurrentTab", () => {
     expect(isCurrentTab(SEARCH, "/denomination/합신")).toBe(true);
   });
 
+  it("서재와 그 안의 글은 `더보기` 탭에 속한다", () => {
+    expect(isCurrentTab(LIBRARY, "/library")).toBe(true);
+    expect(isCurrentTab(LIBRARY, "/library/denominations/고신")).toBe(true);
+  });
+
   it("정책·제보는 어느 탭에도 속하지 않는다 — 탭이 아니므로 활성 표시가 없어야 맞다", () => {
     for (const path of ["/report", "/privacy"]) {
       expect(TABS.some((tab) => isCurrentTab(tab, path))).toBe(false);
@@ -46,6 +52,8 @@ describe("tabDirection", () => {
   it("오른쪽 탭은 전진, 왼쪽 탭은 후퇴", () => {
     expect(tabDirection(0, 1)).toBe(NAV_FORWARD);
     expect(tabDirection(2, 0)).toBe(NAV_BACK);
+    expect(tabDirection(2, 3)).toBe(NAV_FORWARD);
+    expect(tabDirection(3, 0)).toBe(NAV_BACK);
   });
 
   it("현재 탭을 다시 누르면 방향이 없다", () => {
@@ -54,7 +62,7 @@ describe("tabDirection", () => {
 
   it("탭 밖 화면에서 탭으로 나가면 후퇴다 — 예전에는 전환이 아예 없었다", () => {
     // /report·/privacy는 본문 링크를 타고 forward로 들어온 화면이다
-    for (const index of [0, 1, 2]) {
+    for (const index of [0, 1, 2, 3]) {
       expect(tabDirection(-1, index)).toBe(NAV_BACK);
     }
   });
@@ -67,6 +75,8 @@ describe("경로별 최종 동작", () => {
       "/churches",
       "/churches/언약교회-강동구",
       "/map",
+      "/library",
+      "/library/denominations/고신",
       "/region/서울",
       "/denomination/합신",
       "/report",
@@ -75,7 +85,7 @@ describe("경로별 최종 동작", () => {
     for (const path of paths) {
       const current = indexOf(path);
       // 현재 탭이 아닌 칸은 반드시 방향을 갖는다 = 전환이 걸린다
-      const others = [0, 1, 2].filter((i) => i !== current);
+      const others = [0, 1, 2, 3].filter((i) => i !== current);
       for (const index of others) {
         expect(tabDirection(current, index)).toBeDefined();
       }

@@ -1943,5 +1943,38 @@
     "homepage": "https://uijeongbu-donghaeng-church.uijeongbu-donghaeng-church.workers.dev/",
     "locationNote": "두영빌딩 5층",
     "updatedAt": "2026-12-26"
+  },
+  {
+    "id": "경향교회-강서구",
+    "name": "경향교회",
+    "region": "서울",
+    "address": "서울특별시 강서구 화곡로 375 (등촌동)",
+    "pastor": "신승욱",
+    "source": "자체 수집",
+    "lat": 37.55736,
+    "lng": 126.852446,
+    "subRegion": "강서구",
+    "denomination": "제신노회",
+    "denominationGroup": "고신·고려 계열",
+    "phone": "02-3663-0333",
+    "homepage": "https://www.ghpc.or.kr/",
+    "updatedAt": "2027-01-01"
+  },
+  {
+    "id": "원주시장로교회-원주시",
+    "name": "원주시장로교회",
+    "region": "강원",
+    "address": "강원특별자치도 원주시 원문로 154 (단계동)",
+    "pastor": "박인전",
+    "source": "자체 수집",
+    "lat": 37.355987,
+    "lng": 127.932251,
+    "subRegion": "원주시",
+    "denomination": "고신",
+    "denominationGroup": "고신·고려 계열",
+    "phone": "010-4280-0007",
+    "homepage": "https://wonju-church.oopy.io/",
+    "locationNote": "국일프라자 4층",
+    "updatedAt": "2027-01-01"
   }
 ]

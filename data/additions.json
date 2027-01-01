@@ -468,6 +468,31 @@
       "addedAt": "2026-12-26",
       "sourceNote": "자체 수집",
       "locationNote": "두영빌딩 5층"
+    },
+    {
+      "region": "서울",
+      "subRegion": "강서구",
+      "name": "경향교회",
+      "pastor": "신승욱",
+      "denomination": "제신노회",
+      "phone": "02-3663-0333",
+      "address": "서울 강서구 화곡로 375 경향교회",
+      "homepage": "https://www.ghpc.or.kr/",
+      "addedAt": "2027-01-01",
+      "sourceNote": "자체 수집"
+    },
+    {
+      "region": "강원",
+      "subRegion": "원주시",
+      "name": "원주시장로교회",
+      "pastor": "박인전",
+      "denomination": "고신",
+      "phone": "010-4280-0007",
+      "address": "강원 원주시 원문로 154",
+      "homepage": "https://wonju-church.oopy.io/",
+      "addedAt": "2027-01-01",
+      "sourceNote": "제보 메일(Issue #64)",
+      "locationNote": "국일프라자 4층"
     }
   ]
 }

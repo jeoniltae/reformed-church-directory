@@ -1,0 +1,152 @@
+// 교회 서재의 글 한 편 — 첫 권 「한국 교회의 교단」
+//
+// 원고는 `content/library/denominations/`에 있다. 공개한 글만 굽고 나머지 주소는 404다.
+
+import { ChevronLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { DataNotice } from "@/components/shared/DataNotice";
+import { NAV_BACK, PageTransition } from "@/components/shared/PageTransition";
+import { ScrollToTop } from "@/components/shared/ScrollToTop";
+import { SiteMark } from "@/components/shared/SiteMark";
+import { getAllChurches } from "@/features/churches/data";
+import {
+  churchesOfSynod,
+  getPublishedArticle,
+  getPublishedArticles,
+  splitIntro,
+} from "@/features/library/articles";
+import { ArticleBody } from "@/features/library/components/ArticleBody";
+import { ArticleTimeline } from "@/features/library/components/ArticleTimeline";
+import { SynodChurches } from "@/features/library/components/SynodChurches";
+import { libraryFont } from "@/features/library/font";
+import { decodeRouteParam } from "@/lib/church-utils";
+import { pageMetadata } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+// 집필 중인 글과 없는 글을 요청 시점에 그리지 않는다
+export const dynamicParams = false;
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  return getPublishedArticles().map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const article = getPublishedArticle(decodeRouteParam((await params).slug));
+  if (!article) return {};
+  return pageMetadata({
+    title: article.title,
+    description: article.description,
+    path: `/library/denominations/${article.slug}`,
+  });
+}
+
+const H2 = "font-serif text-t7 font-extrabold break-keep text-foreground";
+
+export default async function ArticlePage({ params }: Props) {
+  const article = getPublishedArticle(decodeRouteParam((await params).slug));
+  if (!article) notFound();
+
+  const { intro, rest } = splitIntro(article.body);
+  const churches = getAllChurches();
+
+  return (
+    <PageTransition>
+      <main
+        className={cn(
+          libraryFont.variable,
+          "mx-auto w-full max-w-2xl flex-1 px-4 pt-8 pb-8",
+        )}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href="/library"
+            transitionTypes={NAV_BACK}
+            className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-t4 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <ChevronLeft aria-hidden className="size-4" />
+            교회 서재
+          </Link>
+          <SiteMark />
+        </div>
+
+        <h1 className="mt-3 font-serif text-t8 font-extrabold break-keep text-foreground">
+          {article.title}
+        </h1>
+        {article.official && (
+          <p className="mt-1 text-t4 text-muted-foreground">{article.official}</p>
+        )}
+
+        <ArticleBody markdown={intro} />
+
+        {article.timeline.length > 0 && (
+          <section className="mt-8">
+            <h2 className={H2}>연표로 보기</h2>
+            <ArticleTimeline
+              items={article.timeline}
+              name={article.shortName}
+            />
+          </section>
+        )}
+
+        {article.facts.length > 0 && (
+          <section className="mt-10">
+            <h2 className={H2}>기본 정보</h2>
+            <dl className="mt-3 rounded-lg border border-border bg-card px-4">
+              {article.facts.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="border-b border-border py-3 last:border-b-0"
+                >
+                  <dt className="text-t4 text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 text-t5 break-keep text-foreground">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <ArticleBody markdown={rest} />
+
+        {article.denominations.map((denomination) => (
+          <SynodChurches
+            key={denomination}
+            denomination={denomination}
+            churches={churchesOfSynod(churches, denomination)}
+          />
+        ))}
+
+        <section className="mt-10 border-t border-border pt-5">
+          <h2 className="text-t6 font-semibold text-foreground">근거 자료</h2>
+          <p className="mt-1 text-t4 text-muted-foreground">
+            마지막으로 확인한 날 {article.reviewedAt}
+          </p>
+          <ul className="mt-2">
+            {article.sources.map(({ title, url }) => (
+              <li key={url}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center rounded-lg py-1.5 text-t4 text-muted-foreground underline decoration-muted-foreground/40 underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <ScrollToTop />
+        <DataNotice />
+      </main>
+    </PageTransition>
+  );
+}

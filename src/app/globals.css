@@ -19,6 +19,8 @@
     "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  /* 교회 서재의 제목. 글꼴은 서재 화면만 불러온다 (features/library/font.ts) */
+  --font-serif: var(--font-nanum-myeongjo), serif;
 
   /* 한글 x-height를 반영한 타이포 스케일. 같은 인덱스끼리만 짝짓는다 */
   --text-t2: 0.75rem;

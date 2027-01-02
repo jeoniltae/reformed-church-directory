@@ -5,10 +5,12 @@ import { getAllChurches } from "@/features/churches/data";
 import type { Church } from "@/types/church";
 import {
   type Article,
+  articleOutline,
   articleProblems,
   churchesOfSynod,
   getArticles,
   getPublishedArticle,
+  headingId,
   parseArticle,
   splitIntro,
   tableOfContents,
@@ -97,6 +99,54 @@ describe("articleProblems", () => {
     expect(
       articleProblems(article({ body: "글 <!-- 메모 -->" }), KNOWN).join(),
     ).toContain("주석");
+  });
+});
+
+describe("소제목 주소", () => {
+  it("문장부호를 빼고 빈칸을 잇는다", () => {
+    expect(headingId("고신은 어떻게 시작되었나")).toBe("고신은-어떻게-시작되었나");
+    expect(headingId("'합동'이라는 이름은 어디서 왔나")).toBe(
+      "합동이라는-이름은-어디서-왔나",
+    );
+    expect(headingId("신학 때문인가, 교권 때문인가")).toBe(
+      "신학-때문인가-교권-때문인가",
+    );
+  });
+
+  it.each([
+    ["겹치는", "## 하나\n\n## '하나'"],
+    ["고정 제목과 겹치는", "## 연표로 보기"],
+    ["비는", "## ?!"],
+    ["꾸민", "## **하나**"],
+  ])("주소가 %s 소제목을 잡는다", (_, body) => {
+    expect(articleProblems(article({ body }), KNOWN).join()).toContain("소제목");
+  });
+});
+
+describe("articleOutline", () => {
+  const church = (denomination: string) => ({ denomination }) as Church;
+  const full = article({
+    timeline: [{ year: "1952", text: "시작" }],
+    facts: [{ label: "시작", value: "1952년", sourceUrl: "https://a.kr" }],
+    denominations: ["고신", "고려"],
+    body: "머리\n\n## 하나\r\n\n### 작은 제목\n\n## 둘",
+  });
+
+  it("화면에 그려지는 순서대로 세운다", () => {
+    const churches = [church("고신"), church("고신"), church("고려")];
+    expect(articleOutline(full, churches)).toEqual([
+      { id: "연표로-보기", label: "연표로 보기" },
+      { id: "기본-정보", label: "기본 정보" },
+      { id: "하나", label: "하나" },
+      { id: "둘", label: "둘" },
+      { id: "고신-교회", label: "고신 교회 2곳" },
+      { id: "고려-교회", label: "고려 교회 1곳" },
+    ]);
+  });
+
+  it("연표·기본 정보·수록 교회가 없으면 항목도 없다", () => {
+    const bare = { ...full, timeline: [], facts: [] };
+    expect(articleOutline(bare, []).map(({ id }) => id)).toEqual(["하나", "둘"]);
   });
 });
 

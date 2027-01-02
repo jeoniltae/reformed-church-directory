@@ -6,6 +6,7 @@
 import { ChevronDown } from "lucide-react";
 import { ChurchRow } from "@/features/churches/components/ChurchRow";
 import type { Church } from "@/types/church";
+import { synodChurchesId } from "../articles";
 
 const VISIBLE = 5;
 
@@ -33,7 +34,10 @@ export function SynodChurches({
 
   return (
     <section className="mt-10 border-t border-border pt-5">
-      <h2 className="text-t6 font-semibold break-keep text-foreground">
+      <h2
+        id={synodChurchesId(denomination)}
+        className="scroll-mt-16 text-t6 font-semibold break-keep text-foreground outline-none"
+      >
         이 디렉토리에 실린 {denomination} 교회 {churches.length}곳
       </h2>
       <div className="mt-2">

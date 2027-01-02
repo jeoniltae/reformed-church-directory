@@ -47,6 +47,32 @@ export interface Article {
   body: string;
 }
 
+/** 원고의 소제목이 아니라 글 화면이 붙이는 제목. 차례와 화면이 같은 글자를 쓴다 */
+export const TIMELINE_TITLE = "연표로 보기";
+export const FACTS_TITLE = "기본 정보";
+
+/**
+ * 소제목 글자를 `#` 주소로 바꾼다.
+ *
+ * ⚠️ **공개한 글의 소제목을 고치면 공유된 주소가 글 맨 위로 열린다.** 순번을 쓰지 않는
+ * 것은 소제목을 끼워 넣었을 때 말없이 다른 대목을 가리키기 때문이다.
+ */
+export function headingId(text: string): string {
+  return text
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+/** 교회 목록의 주소. **수를 넣지 않는다** — 교회가 늘 때마다 공유된 주소가 깨진다 */
+export function synodChurchesId(denomination: string): string {
+  return headingId(`${denomination} 교회`);
+}
+
+function bodyHeadings(body: string): string[] {
+  return [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim());
+}
+
 const ARTICLES_DIR = join(process.cwd(), "content/library/denominations");
 
 export function parseArticle(slug: string, source: string): Article {
@@ -102,6 +128,19 @@ export function articleProblems(
   }
   // 편집 메모가 공개 저장소와 화면에 그대로 나간다
   if (article.body.includes("<!--")) problems.push("본문에 HTML 주석이 남았다");
+
+  const headings = bodyHeadings(article.body);
+  for (const heading of headings) {
+    // 차례는 원고의 글자를 그대로 보여 준다
+    if (/[*_`[\]]/.test(heading)) problems.push(`소제목에 꾸밈이 있다: ${heading}`);
+  }
+  const ids = [
+    ...[TIMELINE_TITLE, FACTS_TITLE, ...headings].map(headingId),
+    ...article.denominations.map(synodChurchesId),
+  ];
+  if (ids.includes("") || new Set(ids).size < ids.length) {
+    problems.push("소제목의 주소가 겹치거나 비었다");
+  }
 
   if (article.published) {
     if (!article.reviewedAt) problems.push("공개 글에 reviewedAt이 없다");
@@ -169,4 +208,37 @@ export function churchesOfSynod(
   denomination: string,
 ): Church[] {
   return churches.filter((church) => church.denomination === denomination);
+}
+
+export interface OutlineItem {
+  id: string;
+  label: string;
+}
+
+/**
+ * 이 글의 차례 — 글 화면에 그려지는 절을 순서대로. 서재 첫 화면의 `tableOfContents`와 다르다.
+ *
+ * 그려지지 않는 절은 항목도 없다. 수록 교회가 없다는 말도 하지 않는다.
+ */
+export function articleOutline(
+  article: Article,
+  churches: Church[],
+): OutlineItem[] {
+  const titles = [
+    ...(article.timeline.length ? [TIMELINE_TITLE] : []),
+    ...(article.facts.length ? [FACTS_TITLE] : []),
+    ...bodyHeadings(article.body),
+  ];
+  return [
+    ...titles.map((label) => ({ id: headingId(label), label })),
+    ...article.denominations.flatMap((denomination) => {
+      const count = churchesOfSynod(churches, denomination).length;
+      return count
+        ? {
+            id: synodChurchesId(denomination),
+            label: `${denomination} 교회 ${count}곳`,
+          }
+        : [];
+    }),
+  ];
 }

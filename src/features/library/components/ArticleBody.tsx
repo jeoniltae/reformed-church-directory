@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { NAV_FORWARD } from "@/components/shared/PageTransition";
+import { headingId } from "../articles";
 import { DenominationMap } from "./DenominationMap";
 
 const LINK_CLASS =
@@ -33,7 +34,11 @@ function WithNewTabIcon({ children }: { children?: ReactNode }) {
 
 const COMPONENTS: Components = {
   h2: ({ children }) => (
-    <h2 className="mt-10 font-serif text-t7 font-extrabold break-keep text-foreground">
+    // 소제목은 꾸밈 없는 글자다 — `articleProblems`가 막는다
+    <h2
+      id={headingId(String(children))}
+      className="mt-10 scroll-mt-16 font-serif text-t7 font-extrabold break-keep text-foreground outline-none"
+    >
       {children}
     </h2>
   ),

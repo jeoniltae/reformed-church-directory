@@ -892,7 +892,7 @@ textarea {
   막지만 **body 스크롤은 그대로 남아**, 시트를 띄운 채 뒤 화면이 움직인다.
 
   **클래스로 토글한다** — 인라인 스타일을 쓰지 않는다는 규칙(`docs/ui-checklist.md`)
-  때문이고, 붙이고 떼는 것은 `NoticeDialog`가 한다.
+  때문이고, 붙이고 떼는 것은 `NoticeDialog`와 서재의 `ArticleContents`가 한다.
 */
 .notice-locked {
   overflow: hidden;

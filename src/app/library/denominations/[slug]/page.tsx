@@ -16,12 +16,17 @@ import { ScrollToTop } from "@/components/shared/ScrollToTop";
 import { SiteMark } from "@/components/shared/SiteMark";
 import { getAllChurches } from "@/features/churches/data";
 import {
+  articleOutline,
   churchesOfSynod,
+  FACTS_TITLE,
   getPublishedArticle,
   getPublishedArticles,
+  headingId,
   splitIntro,
+  TIMELINE_TITLE,
 } from "@/features/library/articles";
 import { ArticleBody } from "@/features/library/components/ArticleBody";
+import { ArticleContents } from "@/features/library/components/ArticleContents";
 import { ArticleTimeline } from "@/features/library/components/ArticleTimeline";
 import { ShareButton } from "@/features/library/components/ShareButton";
 import { SynodChurches } from "@/features/library/components/SynodChurches";
@@ -55,7 +60,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const articleUrl = (slug: string) =>
   new URL(`/library/denominations/${slug}`, siteUrl()).toString();
 
-const H2 = "font-serif text-t7 font-extrabold break-keep text-foreground";
+/** 차례를 띄우는 가장 적은 항목 수 */
+const OUTLINE_MIN = 3;
+const ARTICLE_END_ID = "article-end";
+
+const H2 =
+  "scroll-mt-16 font-serif text-t7 font-extrabold break-keep text-foreground outline-none";
 
 export default async function ArticlePage({ params }: Props) {
   const article = getPublishedArticle(decodeRouteParam((await params).slug));
@@ -63,6 +73,7 @@ export default async function ArticlePage({ params }: Props) {
 
   const { intro, rest } = splitIntro(article.body);
   const churches = getAllChurches();
+  const outline = articleOutline(article, churches);
 
   return (
     <PageTransition>
@@ -99,7 +110,9 @@ export default async function ArticlePage({ params }: Props) {
 
         {article.timeline.length > 0 && (
           <section className="mt-8">
-            <h2 className={H2}>연표로 보기</h2>
+            <h2 id={headingId(TIMELINE_TITLE)} className={H2}>
+              {TIMELINE_TITLE}
+            </h2>
             <ArticleTimeline
               items={article.timeline}
               name={article.shortName}
@@ -109,7 +122,9 @@ export default async function ArticlePage({ params }: Props) {
 
         {article.facts.length > 0 && (
           <section className="mt-10">
-            <h2 className={H2}>기본 정보</h2>
+            <h2 id={headingId(FACTS_TITLE)} className={H2}>
+              {FACTS_TITLE}
+            </h2>
             <dl className="mt-3 rounded-lg border border-border bg-card px-4">
               {article.facts.map(({ label, value }) => (
                 <div
@@ -137,7 +152,10 @@ export default async function ArticlePage({ params }: Props) {
         ))}
 
         {/* 서재 첫 화면의 `제안하기`와 같은 모양이다 */}
-        <div className="mt-10 flex items-center justify-between gap-3 rounded-lg bg-muted px-4 py-2">
+        <div
+          id={ARTICLE_END_ID}
+          className="mt-10 flex items-center justify-between gap-3 rounded-lg bg-muted px-4 py-2"
+        >
           <p className="text-t4 break-keep text-foreground">
             더 궁금하거나 고칠 점이 있나요?
           </p>
@@ -172,6 +190,9 @@ export default async function ArticlePage({ params }: Props) {
           </ul>
         </section>
 
+        {outline.length >= OUTLINE_MIN && (
+          <ArticleContents items={outline} endId={ARTICLE_END_ID} />
+        )}
         <ScrollToTop />
         <DataNotice />
       </main>

@@ -19,10 +19,11 @@ import {
 } from "@/features/library/articles";
 import { ArticleBody } from "@/features/library/components/ArticleBody";
 import { ArticleTimeline } from "@/features/library/components/ArticleTimeline";
+import { ShareButton } from "@/features/library/components/ShareButton";
 import { SynodChurches } from "@/features/library/components/SynodChurches";
 import { libraryFont } from "@/features/library/font";
 import { decodeRouteParam } from "@/lib/church-utils";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 // 집필 중인 글과 없는 글을 요청 시점에 그리지 않는다
@@ -45,6 +46,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/library/denominations/${article.slug}`,
   });
 }
+
+/** canonical·sitemap과 같은 `new URL()`로 만든다 — 한글 경로의 인코딩이 갈라지지 않게 */
+const articleUrl = (slug: string) =>
+  new URL(`/library/denominations/${slug}`, siteUrl()).toString();
 
 const H2 = "font-serif text-t7 font-extrabold break-keep text-foreground";
 
@@ -78,9 +83,12 @@ export default async function ArticlePage({ params }: Props) {
         <h1 className="mt-3 font-serif text-t8 font-extrabold break-keep text-foreground">
           {article.title}
         </h1>
-        {article.official && (
-          <p className="mt-1 text-t4 text-muted-foreground">{article.official}</p>
-        )}
+        <div className="flex items-center gap-3">
+          {article.official && (
+            <p className="text-t4 text-muted-foreground">{article.official}</p>
+          )}
+          <ShareButton title={article.title} url={articleUrl(article.slug)} />
+        </div>
 
         <ArticleBody markdown={intro} />
 

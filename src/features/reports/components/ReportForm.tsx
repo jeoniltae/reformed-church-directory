@@ -15,11 +15,13 @@ import {
   countGraphemes,
   INITIAL_REPORT_STATE,
   isReportKind,
+  KIND_REGISTER,
   REPORT_KINDS,
   SOURCE_MAX,
 } from "../report";
 
-// 상세 페이지에서 `?church=`로, `/churches` 목록 끝에서 `?kind=`로 넘어온다.
+// 상세 페이지에서 `?church=`로, `/churches` 목록 끝에서 `?kind=`로,
+// 교회 서재의 글에서 `?kind=`와 `?article=`로 넘어온다.
 // 목록 화면과 같은 이유로 URL을 외부 저장소처럼 읽는다 — searchParams를 받으면
 // 라우트가 Dynamic이 된다.
 const subscribeToNothing = () => () => {};
@@ -29,13 +31,30 @@ const noChurchOnServer = () => "";
 const readKindFromUrl = () =>
   new URLSearchParams(window.location.search).get("kind") ?? "";
 const noKindOnServer = () => "";
+const readArticleFromUrl = () =>
+  new URLSearchParams(window.location.search).get("article") ?? "";
+const noArticleOnServer = () => "";
 
-export function ReportForm() {
+interface Props {
+  /** 의견을 받을 수 있는 글. 화면이 빌드 때 넘긴다 — 원고 파일은 여기서 못 읽는다 */
+  articles: { slug: string; title: string }[];
+}
+
+export function ReportForm({ articles }: Props) {
   const churchId = useSyncExternalStore(
     subscribeToNothing,
     readChurchFromUrl,
     noChurchOnServer,
   );
+  const urlArticle = useSyncExternalStore(
+    subscribeToNothing,
+    readArticleFromUrl,
+    noArticleOnServer,
+  );
+  // 목록에 없는 값은 무시한다. 교회와 함께 오면 교회가 대상이다
+  const article = churchId
+    ? undefined
+    : articles.find(({ slug }) => slug === urlArticle);
   /**
    * 제보 유형. `?kind=`가 있으면 그것으로 시작한다.
    *
@@ -131,11 +150,21 @@ export function ReportForm() {
   return (
     <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="churchId" value={churchId} />
+      <input type="hidden" name="article" value={article?.slug ?? ""} />
 
       {churchId && (
         <p className="rounded-lg bg-muted px-3 py-2 text-t4 text-muted-foreground">
           대상 교회 <span className="text-foreground">{churchId}</span>
         </p>
+      )}
+
+      {article && (
+        <div className="rounded-lg border border-primary bg-card px-3.5 py-3">
+          <p className="text-t4 text-muted-foreground">의견을 보낼 글</p>
+          <p className="mt-0.5 text-t5 font-semibold break-keep text-foreground">
+            {article.title}
+          </p>
+        </div>
       )}
 
       <fieldset className="flex flex-col gap-2">
@@ -180,48 +209,51 @@ export function ReportForm() {
           - `bg-primary` 채움 — 이 화면의 brand-solid는 `보내기` 버튼 하나다
           - `destructive` — 경고가 아니라 안내다. 붉은색은 오류로 읽힌다
         */}
-        <div className="flex gap-2 rounded-r-lg border-l-2 border-primary bg-card px-3 py-2.5">
-          <Info
-            aria-hidden
-            className="mt-0.5 size-4 shrink-0 text-primary"
-          />
-          <div className="flex flex-col gap-1.5">
-            {/*
-              **수록 범위를 요청하는 자리에서 먼저 알린다** (2026-12-18). 첫 범위 밖
-              요청(성결교단)이 왔는데 답할 연락처가 없어 사양 이유를 전할 수 없었다.
-              보내기 전에 스스로 거를 수 있어야 한다.
+        {/* 글에 대한 의견에는 교회 수록 안내가 필요 없다. 등록 요청으로 바꾸면 보인다 */}
+        {(!article || kind === KIND_REGISTER) && (
+          <div className="flex gap-2 rounded-r-lg border-l-2 border-primary bg-card px-3 py-2.5">
+            <Info
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-primary"
+            />
+            <div className="flex flex-col gap-1.5">
+              {/*
+                **수록 범위를 요청하는 자리에서 먼저 알린다** (2026-12-18). 첫 범위 밖
+                요청(성결교단)이 왔는데 답할 연락처가 없어 사양 이유를 전할 수 없었다.
+                보내기 전에 스스로 거를 수 있어야 한다.
 
-              교단 이름을 나열하지 않고 신앙고백으로 말한다 — 이름 목록은 교단이 늘
-              때마다 낡고, 실제 판단 기준(CLAUDE.md "수집 범위")도 신앙고백이다.
-              `장로교·개혁교회`가 개혁침례교(1689 런던 신앙고백)를 범위 밖으로 가른다.
-              ⚠️ 받지 않는 교단을 이름으로 적지 않는다 — 평가처럼 읽힌다.
-            */}
-            <p className="text-t4 text-muted-foreground">
-              이 사이트는{" "}
-              <span className="font-semibold text-foreground">
-                웨스트민스터 신앙고백이나 하이델베르크·벨직·도르트 신조를 고백하는
-                장로교회·개혁교회
-              </span>
-              만 싣습니다.{" "}
-              <Link
-                href="/about"
-                transitionTypes={NAV_FORWARD}
-                className="text-foreground underline underline-offset-2"
-              >
-                수록 범위 보기
-              </Link>
-            </p>
-            <p className="text-t4 text-muted-foreground">
-              교회 등록을 요청하실 때는{" "}
-              <span className="font-semibold text-foreground">
-                교회명, 주소, 교단, 담임목사
-              </span>
-              를 꼭 같이 적어 주세요. 전화번호와 교회 홈페이지(SNS, 유튜브, 기타
-              주소도 가능)가 있으면 함께 적어 주세요. 따로 여쭤볼 방법이 없어서
-              빠진 항목이 있으면 등록하기 어렵습니다.
-            </p>
+                교단 이름을 나열하지 않고 신앙고백으로 말한다 — 이름 목록은 교단이 늘
+                때마다 낡고, 실제 판단 기준(CLAUDE.md "수집 범위")도 신앙고백이다.
+                `장로교·개혁교회`가 개혁침례교(1689 런던 신앙고백)를 범위 밖으로 가른다.
+                ⚠️ 받지 않는 교단을 이름으로 적지 않는다 — 평가처럼 읽힌다.
+              */}
+              <p className="text-t4 text-muted-foreground">
+                이 사이트는{" "}
+                <span className="font-semibold text-foreground">
+                  웨스트민스터 신앙고백이나 하이델베르크·벨직·도르트 신조를 고백하는
+                  장로교회·개혁교회
+                </span>
+                만 싣습니다.{" "}
+                <Link
+                  href="/about"
+                  transitionTypes={NAV_FORWARD}
+                  className="text-foreground underline underline-offset-2"
+                >
+                  수록 범위 보기
+                </Link>
+              </p>
+              <p className="text-t4 text-muted-foreground">
+                교회 등록을 요청하실 때는{" "}
+                <span className="font-semibold text-foreground">
+                  교회명, 주소, 교단, 담임목사
+                </span>
+                를 꼭 같이 적어 주세요. 전화번호와 교회 홈페이지(SNS, 유튜브, 기타
+                주소도 가능)가 있으면 함께 적어 주세요. 따로 여쭤볼 방법이 없어서
+                빠진 항목이 있으면 등록하기 어렵습니다.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
         {/*
           **`field-sizing-fixed`가 핵심이다.** shadcn `Textarea`에 `field-sizing-content`가
           붙어 있어 내용에 따라 상자가 계속 늘어난다 — 그 상태로는 `rows`가 아무
@@ -237,7 +269,11 @@ export function ReportForm() {
           rows={6}
           value={body}
           onChange={(event) => setBody(event.target.value)}
-          placeholder="예) 전화번호가 031-123-4567로 바뀌었습니다."
+          placeholder={
+            article
+              ? "예) 이 대목을 더 자세히 알고 싶습니다."
+              : "예) 전화번호가 031-123-4567로 바뀌었습니다."
+          }
           className="field-sizing-fixed text-t5"
         />
         <p
@@ -262,7 +298,9 @@ export function ReportForm() {
           id="report-source"
           name="source"
           maxLength={SOURCE_MAX}
-          placeholder="예) 교회 홈페이지, 주보"
+          placeholder={
+            article ? "예) 총회 홈페이지, 책" : "예) 교회 홈페이지, 주보"
+          }
           className="text-t5"
         />
       </div>

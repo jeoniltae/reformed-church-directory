@@ -8,6 +8,7 @@ import {
   PageTransition,
 } from "@/components/shared/PageTransition";
 import { SiteMark } from "@/components/shared/SiteMark";
+import { getPublishedArticles } from "@/features/library/articles";
 import { ReportForm } from "@/features/reports/components/ReportForm";
 import { CONTACT_EMAIL, pageMetadata } from "@/lib/site";
 
@@ -71,7 +72,12 @@ export default function ReportPage() {
           </p>
         </div>
 
-        <ReportForm />
+        <ReportForm
+          articles={getPublishedArticles().map(({ slug, title }) => ({
+            slug,
+            title,
+          }))}
+        />
       </main>
     </PageTransition>
   );

@@ -18,6 +18,7 @@ export async function submitReport(
 ): Promise<ReportState> {
   const input: ReportInput = {
     churchId: String(formData.get("churchId") ?? ""),
+    article: String(formData.get("article") ?? ""),
     kind: String(formData.get("kind") ?? ""),
     body: String(formData.get("body") ?? ""),
     source: String(formData.get("source") ?? ""),

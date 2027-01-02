@@ -2,12 +2,16 @@
 //
 // 원고는 `content/library/denominations/`에 있다. 공개한 글만 굽고 나머지 주소는 404다.
 
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DataNotice } from "@/components/shared/DataNotice";
-import { NAV_BACK, PageTransition } from "@/components/shared/PageTransition";
+import {
+  NAV_BACK,
+  NAV_FORWARD,
+  PageTransition,
+} from "@/components/shared/PageTransition";
 import { ScrollToTop } from "@/components/shared/ScrollToTop";
 import { SiteMark } from "@/components/shared/SiteMark";
 import { getAllChurches } from "@/features/churches/data";
@@ -131,6 +135,21 @@ export default async function ArticlePage({ params }: Props) {
             churches={churchesOfSynod(churches, denomination)}
           />
         ))}
+
+        {/* 서재 첫 화면의 `제안하기`와 같은 모양이다 */}
+        <div className="mt-10 flex items-center justify-between gap-3 rounded-lg bg-muted px-4 py-2">
+          <p className="text-t4 break-keep text-foreground">
+            더 궁금하거나 고칠 점이 있나요?
+          </p>
+          <Link
+            href={`/report?kind=${encodeURIComponent("기타")}&article=${encodeURIComponent(article.slug)}`}
+            transitionTypes={NAV_FORWARD}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-t4 font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <MessageSquare className="size-4" aria-hidden />
+            의견 보내기
+          </Link>
+        </div>
 
         <section className="mt-10 border-t border-border pt-5">
           <h2 className="text-t6 font-semibold text-foreground">근거 자료</h2>

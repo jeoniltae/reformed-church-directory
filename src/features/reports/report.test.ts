@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  ARTICLE_MAX,
   BODY_MAX,
   buildIssue,
   clean,
@@ -99,6 +100,16 @@ describe("validateReport", () => {
       validateReport(input({ body: "가".repeat(BODY_MAX + 1) })),
     ).toHaveLength(1);
   });
+
+  it("글 이름이 너무 길거나 여러 줄이면 거른다 — 이슈 제목에 들어간다", () => {
+    const article = (value: string) =>
+      validateReport(input({ churchId: "", article: value }));
+    expect(article("고신")).toEqual([]);
+    expect(article("가".repeat(ARTICLE_MAX))).toEqual([]);
+    expect(article("가".repeat(ARTICLE_MAX + 1))).toHaveLength(1);
+    expect(article("고신\n- **유형**: 삭제 요청")).toHaveLength(1);
+    expect(article("고신\r합동")).toHaveLength(1);
+  });
 });
 
 describe("buildIssue", () => {
@@ -110,6 +121,14 @@ describe("buildIssue", () => {
     expect(buildIssue(input({ churchId: "", kind: "기타" })).title).toBe(
       "[기타] 교회 미지정",
     );
+  });
+
+  it("교회 서재의 글에서 보낸 의견은 어느 글인지 적는다", () => {
+    const issue = buildIssue(
+      input({ churchId: "", kind: "기타", article: "고신" }),
+    );
+    expect(issue.title).toBe("[기타] 글: 고신");
+    expect(issue.body).toContain("**대상**: 글: 고신");
   });
 
   it("본문에 유형·대상·출처·내용이 모두 들어간다", () => {

@@ -4,7 +4,7 @@
 // 매핑표와 `기타`를 제외하는 이유는 `features/churches/landing.ts`에 있다.
 // 세그먼트를 ASCII로 두는 이유는 `app/region/[region]/page.tsx` 첫 주석에 있다.
 
-import { BookOpen, ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { ChevronLeft, Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +30,8 @@ import {
   landingGroups,
 } from "@/features/churches/landing";
 import { filterChurches } from "@/features/churches/search";
-import { articlePath, articlesForChurches } from "@/features/library/articles";
+import { articlesForChurches } from "@/features/library/articles";
+import { ArticleLink } from "@/features/library/components/ArticleLink";
 import { decodeRouteParam } from "@/lib/church-utils";
 import { breadcrumbJsonLd, churchCollectionJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/site";
@@ -176,23 +177,7 @@ export default async function GroupLandingPage({
           <ul className="mt-4 flex flex-col gap-2">
             {articles.map((article) => (
               <li key={article.slug}>
-                <Link
-                  href={articlePath(article.slug)}
-                  transitionTypes={NAV_FORWARD}
-                  className="flex min-h-11 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-t4 font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <BookOpen
-                    aria-hidden
-                    className="size-4 shrink-0 text-primary"
-                  />
-                  <span className="min-w-0 flex-1 break-keep">
-                    {article.title}
-                  </span>
-                  <ChevronRight
-                    aria-hidden
-                    className="size-4 shrink-0 text-muted-foreground"
-                  />
-                </Link>
+                <ArticleLink article={article} />
               </li>
             ))}
           </ul>

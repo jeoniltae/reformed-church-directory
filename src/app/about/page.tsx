@@ -46,6 +46,8 @@ import {
 } from "@/components/shared/PageTransition";
 import { ScrollToTop } from "@/components/shared/ScrollToTop";
 import { SectionTitle } from "@/components/shared/SectionTitle";
+import { getPublishedArticles } from "@/features/library/articles";
+import { ArticleLink } from "@/features/library/components/ArticleLink";
 import { breadcrumbJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/site";
 
@@ -287,6 +289,10 @@ const DOESNT = [
 
 
 export default function AboutPage() {
+  const preface = getPublishedArticles().find(
+    (article) => article.section === "preface",
+  );
+
   return (
     /*
       **`PageTransition`은 각 `page.tsx`가 감싼다.** `layout.tsx`로 올리면
@@ -611,6 +617,12 @@ export default function AboutPage() {
               </div>
             ))}
           </dl>
+          {/* 서문만 건다. 교단 글을 늘어놓으면 그 교단들을 대표로 내세우는 것처럼 읽힌다 */}
+          {preface && (
+            <div className="mt-4">
+              <ArticleLink article={preface} />
+            </div>
+          )}
         </section>
 
         {/*

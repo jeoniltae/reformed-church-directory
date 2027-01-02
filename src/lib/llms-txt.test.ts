@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { landingGroups, landingRegions } from "@/features/churches/landing";
+import { getArticles } from "@/features/library/articles";
 import type { Church } from "@/types/church";
 import { buildLlmsTxt } from "./llms-txt";
 
@@ -53,6 +54,21 @@ describe("buildLlmsTxt", () => {
   */
   it("교단 허브를 링크한다 — 랜딩이 없는 묶음에 닿는 유일한 통로다", () => {
     expect(buildLlmsTxt(churches)).toContain(`](${SITE}/denomination)`);
+  });
+
+  it("교회 서재는 공개한 글만 요약과 함께 링크한다", () => {
+    const text = buildLlmsTxt(churches);
+    for (const { slug, title, description, published } of getArticles()) {
+      const url = `${SITE}/library/denominations/${encodeURIComponent(slug)}`;
+      expect(text.includes(`[${title}](${url}): ${description}`)).toBe(published);
+      expect(text.includes(url)).toBe(published);
+    }
+  });
+
+  it("글의 이용 조건을 데이터 조건과 나눠 적는다", () => {
+    expect(buildLlmsTxt(churches)).toContain(
+      "글의 이용 조건은 CC BY-NC 4.0",
+    );
   });
 
   it("임계값 미만 지역은 링크하지 않는다 — 색인 대상과 같은 기준이다", () => {

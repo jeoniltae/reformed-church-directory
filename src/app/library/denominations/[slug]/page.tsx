@@ -2,11 +2,12 @@
 //
 // 원고는 `content/library/denominations/`에 있다. 공개한 글만 굽고 나머지 주소는 404다.
 
-import { ChevronLeft, MessageSquare } from "lucide-react";
+import { CalendarCheck, CalendarDays, ChevronLeft, MessageSquare, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DataNotice } from "@/components/shared/DataNotice";
+import { JsonLd } from "@/components/shared/JsonLd";
 import {
   NAV_BACK,
   NAV_FORWARD,
@@ -32,6 +33,7 @@ import { ShareButton } from "@/features/library/components/ShareButton";
 import { SynodChurches } from "@/features/library/components/SynodChurches";
 import { libraryFont } from "@/features/library/font";
 import { decodeRouteParam } from "@/lib/church-utils";
+import { articleJsonLd, breadcrumbJsonLd } from "@/lib/json-ld";
 import { pageMetadata, siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -52,13 +54,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     title: article.title,
     description: article.description,
-    path: `/library/denominations/${article.slug}`,
+    path: articlePath(article.slug),
   });
 }
 
+const articlePath = (slug: string) => `/library/denominations/${slug}`;
+
 /** canonical·sitemap과 같은 `new URL()`로 만든다 — 한글 경로의 인코딩이 갈라지지 않게 */
 const articleUrl = (slug: string) =>
-  new URL(`/library/denominations/${slug}`, siteUrl()).toString();
+  new URL(articlePath(slug), siteUrl()).toString();
 
 /** 차례를 띄우는 가장 적은 항목 수 */
 const OUTLINE_MIN = 3;
@@ -74,6 +78,12 @@ export default async function ArticlePage({ params }: Props) {
   const { intro, rest } = splitIntro(article.body);
   const churches = getAllChurches();
   const outline = articleOutline(article, churches);
+
+  const dates = [
+    { label: "공개한 날", value: article.publishedAt, Icon: CalendarDays },
+    { label: "고친 날", value: article.updatedAt, Icon: PenLine },
+    { label: "확인한 날", value: article.reviewedAt, Icon: CalendarCheck },
+  ].flatMap(({ value, ...rest }) => (value ? [{ ...rest, value }] : []));
 
   return (
     <PageTransition>
@@ -169,11 +179,22 @@ export default async function ArticlePage({ params }: Props) {
           </Link>
         </div>
 
-        <section className="mt-10 border-t border-border pt-5">
+        <dl className="mt-10 flex divide-x divide-border rounded-lg border border-border bg-card py-4">
+          {dates.map(({ label, value, Icon }) => (
+            <div key={label} className="flex-1 px-2 text-center">
+              <dt className="flex items-center justify-center gap-1 text-t2 text-muted-foreground">
+                <Icon className="size-3.5 text-brand-accent" aria-hidden />
+                {label}
+              </dt>
+              <dd className="mt-1 text-t5 font-semibold text-foreground tabular-nums">
+                <time dateTime={value}>{value.replaceAll("-", ".")}</time>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <section className="mt-10">
           <h2 className="text-t6 font-semibold text-foreground">근거 자료</h2>
-          <p className="mt-1 text-t4 text-muted-foreground">
-            마지막으로 확인한 날 {article.reviewedAt}
-          </p>
           <ul className="mt-2">
             {article.sources.map(({ title, url }) => (
               <li key={url}>
@@ -195,6 +216,16 @@ export default async function ArticlePage({ params }: Props) {
         )}
         <ScrollToTop />
         <DataNotice />
+        <JsonLd
+          data={articleJsonLd({ ...article, path: articlePath(article.slug) })}
+        />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "홈", path: "/" },
+            { name: "교회 서재", path: "/library" },
+            { name: article.title, path: articlePath(article.slug) },
+          ])}
+        />
       </main>
     </PageTransition>
   );

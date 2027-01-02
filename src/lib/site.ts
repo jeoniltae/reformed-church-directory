@@ -32,6 +32,8 @@ export const BRAND_BACKGROUND = "#f9fcff";
  */
 export const REPO_URL = "https://github.com/jeoniltae/reformed-church-directory";
 export const DATA_LICENSE_URL = `${REPO_URL}/blob/main/data/LICENSE.md`;
+/** 교회 서재 글의 이용 조건. 데이터와 달리 추가 조건이 없다 */
+export const ARTICLE_LICENSE_URL = `${REPO_URL}/blob/main/content/LICENSE.md`;
 
 /**
  * 문의용 별칭 주소.
@@ -184,7 +186,7 @@ export function pageMetadata({
 }
 
 /**
- * 데이터 라이선스의 CC 공식 안내(deed).
+ * 데이터 라이선스의 CC 공식 안내(deed). 교회 서재의 글도 같은 CC BY-NC 4.0이라 구조화 데이터가 이 주소를 쓴다.
  *
  * **`DATA_LICENSE_URL`과 가리키는 것이 다르다.** 그쪽은 **우리 조건 전문**이고
  * (CC BY-NC에 **삭제 요청 승계**라는 추가 조건이 붙어 있다), 이쪽은 **CC 원문**이다.

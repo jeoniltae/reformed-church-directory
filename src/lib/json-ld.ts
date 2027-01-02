@@ -1,6 +1,11 @@
 // 구조화 데이터(JSON-LD) 생성 — 검색엔진이 교회 정보를 장소로 이해하게 한다
 
-import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
+import {
+  CC_DEED_URL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  siteUrl,
+} from "@/lib/site";
 import type { Church } from "@/types/church";
 
 /**
@@ -83,6 +88,61 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
       name,
       item: abs(path),
     })),
+  };
+}
+
+/**
+ * 교회 서재의 글 한 편.
+ *
+ * **글쓴이와 발행인은 사이트다.** 개인 이름을 만들거나 적지 않는다.
+ * `citation`은 화면의 `근거 자료`와 같은 목록이다 — 화면에 없는 것을 여기서만 말하지 않는다.
+ * 확인한 날(`reviewedAt`)은 넣지 않는다. 내용을 고친 날이 아니어서 `dateModified`가 거짓이 된다.
+ */
+export function articleJsonLd({
+  title,
+  description,
+  path,
+  official,
+  sources,
+  publishedAt,
+  updatedAt,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  official: string;
+  sources: { title: string; url: string }[];
+  publishedAt: string | null;
+  updatedAt: string | null;
+}) {
+  const publisher = {
+    "@type": "Organization",
+    "@id": organizationId(),
+    name: SITE_NAME,
+    url: `${siteUrl()}/`,
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    url: abs(path),
+    // `og:image`와 같은 그림이다
+    image: abs("/opengraph-image"),
+    inLanguage: "ko-KR",
+    ...(publishedAt && { datePublished: publishedAt }),
+    ...(updatedAt && { dateModified: updatedAt }),
+    author: publisher,
+    publisher,
+    isPartOf: { "@id": websiteId() },
+    ...(official && { about: { "@type": "Organization", name: official } }),
+    citation: sources.map(({ title: name, url }) => ({
+      "@type": "CreativeWork",
+      name,
+      url,
+    })),
+    license: CC_DEED_URL,
   };
 }
 

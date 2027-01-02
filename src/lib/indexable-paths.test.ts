@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { landingGroups, landingRegions } from "@/features/churches/landing";
+import { getArticles } from "@/features/library/articles";
 import type { Church } from "@/types/church";
 import { indexablePaths } from "./indexable-paths";
 
@@ -20,6 +21,7 @@ describe("indexablePaths", () => {
         "/about",
         "/churches",
         "/denomination",
+        "/library",
         "/map",
         "/report",
         "/privacy",
@@ -52,6 +54,13 @@ describe("indexablePaths", () => {
   */
   it("`/map`을 넣는다 — `robots`의 `index: false`를 푼 것과 짝이다", () => {
     expect(paths).toContain("/map");
+  });
+
+  it("교회 서재는 공개한 글만 넣는다 — 집필 중인 글은 404다", () => {
+    for (const { slug, published } of getArticles()) {
+      expect(paths.includes(`/library/denominations/${slug}`)).toBe(published);
+    }
+    expect(getArticles().some(({ published }) => published)).toBe(true);
   });
 
   it("교회 상세를 전량 넣는다", () => {

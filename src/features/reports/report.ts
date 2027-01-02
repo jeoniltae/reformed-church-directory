@@ -34,6 +34,8 @@ export type ReportKind = (typeof REPORT_KINDS)[number];
 export interface ReportInput {
   /** 상세 페이지에서 넘어오면 채워진다. 홈에서 바로 오면 빈 값이다 */
   churchId: string;
+  /** 교회 서재에서 넘어오면 채워진다. 글의 slug이거나 `LIBRARY_TARGET`이다 */
+  article?: string;
   kind: string;
   body: string;
   /** 어디서 확인했는지. 선택이지만 있으면 검증 부담이 크게 준다 */
@@ -44,6 +46,13 @@ export interface ReportInput {
 export const BODY_MAX = 1000;
 /** 출처 한 줄 상한 */
 export const SOURCE_MAX = 200;
+/** 글 이름(slug) 상한. 가장 긴 slug가 20자 남짓이다 */
+export const ARTICLE_MAX = 50;
+/**
+ * 서재 첫 화면의 `제안하기`가 `?article=`로 넘기는 값. 특정 글이 아니라 서재에 대한 의견이다.
+ * slug에는 빈칸이 없어 글과 겹치지 않는다.
+ */
+export const LIBRARY_TARGET = "교회 서재";
 
 /**
  * 자소 단위로 센다.
@@ -81,6 +90,12 @@ export function validateReport(input: ReportInput): string[] {
 
   if (!isReportKind(input.kind)) {
     errors.push("제보 유형을 선택해 주세요.");
+  }
+
+  // 이슈 제목에 들어가는 값이다. 폼은 아는 글만 보내므로 우회한 값만 걸린다
+  const article = clean(input.article ?? "");
+  if (countGraphemes(article) > ARTICLE_MAX || /[\r\n]/.test(article)) {
+    errors.push("어느 글인지 알 수 없습니다. 글에서 다시 들어와 주세요.");
   }
 
   const body = clean(input.body);
@@ -134,14 +149,18 @@ export const INITIAL_REPORT_STATE: ReportState = {
 export function buildIssue(input: ReportInput): Issue {
   const kind = clean(input.kind);
   const churchId = clean(input.churchId);
+  const article = clean(input.article ?? "");
+  const target =
+    churchId ||
+    (article && article !== LIBRARY_TARGET ? `글: ${article}` : article);
   const body = clean(input.body);
   const source = clean(input.source);
 
-  const title = `[${kind}] ${churchId || "교회 미지정"}`;
+  const title = `[${kind}] ${target || "교회 미지정"}`;
 
   const lines = [
     `- **유형**: ${kind}`,
-    `- **대상**: ${churchId || "(지정되지 않음)"}`,
+    `- **대상**: ${target || "(지정되지 않음)"}`,
     `- **확인하신 곳**: ${source || "(없음)"}`,
     "",
     "---",

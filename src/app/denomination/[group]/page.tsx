@@ -30,6 +30,8 @@ import {
   landingGroups,
 } from "@/features/churches/landing";
 import { filterChurches } from "@/features/churches/search";
+import { articlesForChurches } from "@/features/library/articles";
+import { ArticleLink } from "@/features/library/components/ArticleLink";
 import { decodeRouteParam } from "@/lib/church-utils";
 import { breadcrumbJsonLd, churchCollectionJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/site";
@@ -115,6 +117,8 @@ export default async function GroupLandingPage({
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count);
 
+  const articles = articlesForChurches(churches);
+
   const title = `${group} 교회`;
   const summary = groupSummary(group, churches);
 
@@ -166,6 +170,17 @@ export default async function GroupLandingPage({
 
         {content?.lead && (
           <p className="mt-3 text-t5 text-foreground">{content.lead}</p>
+        )}
+
+        {/* 교회 서재의 글. 공개한 글만 나온다 */}
+        {articles.length > 0 && (
+          <ul className="mt-4 flex flex-col gap-2">
+            {articles.map((article) => (
+              <li key={article.slug}>
+                <ArticleLink article={article} />
+              </li>
+            ))}
+          </ul>
         )}
 
         {/*

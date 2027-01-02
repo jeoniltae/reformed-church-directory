@@ -19,7 +19,12 @@ import {
   landingGroups,
   landingRegions,
 } from "@/features/churches/landing";
-import { DATA_LICENSE_URL, SITE_NAME, siteUrl } from "@/lib/site";
+import {
+  articlePath,
+  getPublishedArticles,
+  tableOfContents,
+} from "@/features/library/articles";
+import { CC_DEED_URL, DATA_LICENSE_URL, SITE_NAME, siteUrl } from "@/lib/site";
 import type { Church } from "@/types/church";
 
 function link(label: string, path: string, note: string): string {
@@ -106,6 +111,18 @@ ${link("교단으로 찾기", "/denomination", `수록 교단 전체 — 계열�
 ${landingGroups()
   .map(({ group, slug }) =>
     link(`${group} 교회`, `/denomination/${slug}`, `${groupCounts.get(group) ?? 0}곳`),
+  )
+  .join("\n")}
+
+## 교단 소개 글
+
+교단의 역사와 신앙고백을 근거 자료와 함께 정리한 글입니다. 교단 소개 글은 위의 교회 목록과 별개입니다. 글의 이용 조건은 CC BY-NC 4.0(${CC_DEED_URL})이며, 글에 인용한 원문은 제외합니다. 교회 데이터의 이용 조건은 위에 따로 적었습니다.
+
+${link("교회 서재", "/library", "교단 소개 글의 차례")}
+${tableOfContents(getPublishedArticles())
+  .flatMap((group) => group.articles)
+  .map(({ title, slug, description }) =>
+    link(title, articlePath(slug), description),
   )
   .join("\n")}
 

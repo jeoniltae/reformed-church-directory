@@ -25,7 +25,7 @@ export function isCurrentTab(tab: TabScope, pathname: string): boolean {
 }
 
 /**
- * 탭 순서(홈 0 · 검색 1 · 지도 2)를 좌우 방향으로 읽는다.
+ * 탭 순서(홈 0 · 검색 1 · 지도 2 · 더보기 3)를 좌우 방향으로 읽는다.
  *
  * **`currentIndex === -1`은 탭 밖 화면이다** (`/report`·`/privacy`). 어느 탭에도
  * 속하지 않지만 **본문 링크를 타고 forward로 들어온 곳**이므로, 탭으로 나가는 것은

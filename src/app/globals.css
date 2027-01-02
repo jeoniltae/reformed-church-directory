@@ -19,6 +19,8 @@
     "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  /* 교회 서재의 제목. 글꼴은 서재 화면만 불러온다 (features/library/font.ts) */
+  --font-serif: var(--font-nanum-myeongjo), serif;
 
   /* 한글 x-height를 반영한 타이포 스케일. 같은 인덱스끼리만 짝짓는다 */
   --text-t2: 0.75rem;
@@ -890,7 +892,7 @@ textarea {
   막지만 **body 스크롤은 그대로 남아**, 시트를 띄운 채 뒤 화면이 움직인다.
 
   **클래스로 토글한다** — 인라인 스타일을 쓰지 않는다는 규칙(`docs/ui-checklist.md`)
-  때문이고, 붙이고 떼는 것은 `NoticeDialog`가 한다.
+  때문이고, 붙이고 떼는 것은 `NoticeDialog`와 서재의 `ArticleContents`가 한다.
 */
 .notice-locked {
   overflow: hidden;

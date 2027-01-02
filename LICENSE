@@ -24,8 +24,9 @@ SOFTWARE.
 
 NOTE: This license covers the SOURCE CODE only.
 
-The church data under `data/` is licensed separately and NOT under MIT.
-See `data/LICENSE.md`.
+The church data under `data/` and the articles under `content/` are licensed
+separately and NOT under MIT. See `data/LICENSE.md` and `content/LICENSE.md`.
 
-이 라이선스는 소스 코드에만 적용된다. `data/` 아래의 교회 데이터는 별도 조건이
-적용되며 MIT가 아니다 — `data/LICENSE.md`를 볼 것.
+이 라이선스는 소스 코드에만 적용된다. `data/` 아래의 교회 데이터와
+`content/` 아래의 글은 별도 조건이 적용되며 MIT가 아니다 —
+`data/LICENSE.md`와 `content/LICENSE.md`를 볼 것.

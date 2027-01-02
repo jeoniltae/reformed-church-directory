@@ -6,6 +6,7 @@ import Link from "next/link";
 import { NAV_BACK, PageTransition } from "@/components/shared/PageTransition";
 import { SiteMark } from "@/components/shared/SiteMark";
 import {
+  ARTICLE_LICENSE_URL,
   CC_DEED_URL,
   CONTACT_EMAIL,
   DATA_LICENSE_URL,
@@ -26,9 +27,8 @@ const SECTIONS = [
       <>
         <p>
           교회명·주소·교단·담임목사 성함·전화번호·홈페이지 등 교회 소개에
-          해당하는 정보를 싣고 있습니다. 대부분 교단이 공개한 자료나 교회가
-          스스로 알린 대표 연락처이지만, 개척교회·소형교회는 대표번호가 담임
-          목사 개인 휴대폰인 경우가 있습니다.
+          해당하는 정보를 싣고 있습니다. 연락처는 대부분 교회의 대표번호이지만,
+          개척교회·소형교회는 대표번호가 담임목사 개인 휴대폰인 경우가 있습니다.
         </p>
         <p className="mt-2">
           방문자가 아니라 <strong className="font-medium text-foreground">
@@ -43,7 +43,8 @@ const SECTIONS = [
     title: "2. 수집 경위",
     body: (
       <p>
-        자체 보유 자료와 교단이 공개한 디렉토리를 정리해 실었습니다. 주소는
+        직접 모은 교회 목록에서 시작해, 공개된 자료로 확인한 내용과 제보받은
+        내용을 더해 정리했습니다. 교단 명부를 통째로 옮겨 오지 않았습니다. 주소는
         행정안전부 도로명주소 API로 표기를 표준화했고, 지도 표시를 위한
         좌표도 같은 경로로 얻었습니다. 교회 상세 페이지마다 수집 출처를
         밝힙니다.
@@ -64,10 +65,19 @@ const SECTIONS = [
         <li>
           지도 화면의{" "}
           <strong className="font-medium text-foreground">
-            내 위치 기능은 좌표를 저장하거나 전송하지 않습니다.
+            내 위치 기능은 좌표를 저장하거나 저희에게 전송하지 않습니다.
           </strong>{" "}
           브라우저가 알려준 위치는 지도의 중심을 옮기는 데에만 쓰이고, 화면을
           벗어나면 사라집니다. 위치를 묻는 것은 그 버튼을 눌렀을 때뿐입니다.
+          다만 지도가 옮겨 간 곳의 그림을 카카오에서 받아 오므로, 카카오는 어느
+          지역의 지도를 보는지 알 수 있습니다.
+        </li>
+        <li>
+          지도는{" "}
+          <strong className="font-medium text-foreground">카카오맵</strong>을
+          씁니다. 지도 화면이나 교회 상세 화면에서 지도가 열리면 브라우저가
+          카카오 서버에 직접 접속하며, 이때 IP 주소 같은 접속 정보가 카카오에
+          전달됩니다. 저희는 그 정보를 받지 않습니다.
         </li>
         <li>
           다만 어떤 화면이 얼마나 열렸는지, 그리고 화면이 얼마나 빨리 열렸는지
@@ -96,20 +106,29 @@ const SECTIONS = [
   {
     title: "4. 정보 수정·삭제를 요청하는 방법",
     body: (
-      <p>
-        본인 또는 소속 교회에 관한 정보가 사실과 다르거나 삭제를 원하시면{" "}
-        <Link
-          href="/report"
-          transitionTypes={NAV_BACK}
-          className="text-foreground underline underline-offset-2"
-        >
-          제보 폼
-        </Link>
-        의 &ldquo;삭제 요청&rdquo; 유형으로 알려주세요. 로그인이나 별도 인증
-        없이 보낼 수 있습니다. 삭제가 확인되면 목록에서 제외하고, 이후
-        자료를 다시 정리하더라도 같은 교회가 되살아나지 않도록 제외 목록에
-        등록해 관리합니다.
-      </p>
+      <>
+        <p>
+          본인 또는 소속 교회에 관한 정보가 사실과 다르거나 삭제를 원하시면{" "}
+          <Link
+            href="/report"
+            transitionTypes={NAV_BACK}
+            className="text-foreground underline underline-offset-2"
+          >
+            제보 폼
+          </Link>
+          의 &ldquo;삭제 요청&rdquo; 유형으로 알려주세요. 로그인이나 별도 인증
+          없이 보낼 수 있습니다. 삭제가 확인되면 목록에서 제외하고, 이후
+          자료를 다시 정리하더라도 같은 교회가 되살아나지 않도록 교회 이름과
+          지역을 제외 목록에 등록해 관리합니다.
+        </p>
+        <p className="mt-2">
+          <strong className="font-medium text-foreground">
+            삭제해도 공개 저장소의 과거 변경 기록에는 남습니다.
+          </strong>{" "}
+          사이트와 현재 자료에서는 사라지지만, 이미 공개된 기록과 다른 사람이
+          가져간 사본까지 저희가 모두 지울 수는 없습니다.
+        </p>
+      </>
     ),
   },
   {
@@ -117,9 +136,9 @@ const SECTIONS = [
     body: (
       <p>
         접수함으로 GitHub Issues를 쓰고 있어, 제보 처리 이력은 공개 저장소에
-        남습니다. 다만 이슈에 개인정보를 적지 않도록 폼에서부터 막고 있으므로
-        이력 자체에는 민감한 내용이 남지 않습니다. 반영은 자료를 관리하는
-        커밋으로 이루어지며 별도의 보유 기간을 두지 않고 확인 즉시 처리합니다.
+        남습니다. 누구나 볼 수 있으니 개인정보는 적지 말아 주세요. 적힌 것을
+        발견하면 지웁니다. 반영은 자료를 관리하는 커밋으로 이루어지며 별도의 보유
+        기간을 두지 않고 확인 즉시 처리합니다.
       </p>
     ),
   },
@@ -128,12 +147,13 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          교회 데이터는 공개 저장소에 있고 이용 조건이 정해져 있습니다. 출처를
-          밝히고 비영리 목적으로 쓰는 경우에 한해 자유롭게 이용할 수 있습니다.
+          교회 데이터와 교회 서재의 글은 공개 저장소에 있고 이용 조건이 정해져
+          있습니다. 출처를 밝히고 비영리 목적으로 쓰는 경우에 한해 자유롭게
+          이용할 수 있습니다.
         </p>
         <p className="mt-2">
           <strong className="font-medium text-foreground">
-            다만 삭제 요청은 복제본에도 따라가야 합니다.
+            다만 교회 데이터의 삭제 요청은 복제본에도 따라가야 합니다.
           </strong>{" "}
           저희가 지운 교회는 가져가신 사본에서도 지워야 합니다. 이는 이용 조건이기
           이전에 개인정보보호법이 재배포자에게 직접 요구하는 의무이며, 저희가
@@ -142,8 +162,8 @@ const SECTIONS = [
         {/*
           **배지를 여기 둔다 (2026-09-19).** 푸터가 아니라 이 자리인 이유는
           **범위를 문장으로 함께 말할 수 있어서**다 — 배지만 두면 "이 사이트 전부"로
-          읽히는데, 실제로는 `source`가 `자체 수집`인 데이터에만 적용되고 코드는
-          MIT다. 전 화면 푸터에는 글자로만 적는다(`DataNotice` 주석 참고).
+          읽히는데, 실제로는 `source`가 `자체 수집`인 데이터와 교회 서재의 글에만
+          적용되고 코드는 MIT다. 전 화면 푸터에는 글자로만 적는다(`DataNotice` 주석 참고).
 
           ⚠️ **CC 공식 버튼을 `public/`에 두고 로컬 경로로 쓴다.**
           `licensebuttons.net`에서 불러오면 **모든 방문자의 IP가 제3자에게 남는다** —
@@ -174,12 +194,13 @@ const SECTIONS = [
             말하지 못한다. 이 한 줄이 없으면 코드(MIT)까지 덮는 것으로 읽힌다.
           */}
           <p className="min-w-0 flex-1 text-t2">
-            교회 데이터에만 적용됩니다. 소스 코드는 MIT이며, 제3자에게서 받은
-            자료에는 이 조건을 적용할 수 없습니다.
+            교회 데이터와 교회 서재의 글에 적용됩니다. 소스 코드는 MIT이며,
+            제3자에게서 받은 자료와 글에 인용한 원문에는 이 조건을 적용할 수
+            없습니다.
           </p>
         </div>
 
-        <p className="mt-3">
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
           {/*
             저장소 밖으로 나가는 링크다. 내부 이동이 아니므로 화면 전환을 걸지 않는다.
             ⚠️ `rel="license"`는 **위 배지가 아니라 여기**에 단다 — 이 사이트의 정본은
@@ -191,7 +212,15 @@ const SECTIONS = [
             rel="license noopener noreferrer"
             className="text-foreground underline underline-offset-2"
           >
-            전체 이용 조건 보기
+            교회 데이터 이용 조건 보기
+          </a>
+          <a
+            href={ARTICLE_LICENSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline underline-offset-2"
+          >
+            교회 서재 글 이용 조건 보기
           </a>
         </p>
       </>
@@ -224,7 +253,8 @@ const SECTIONS = [
           >
             {CONTACT_EMAIL}
           </a>
-          로 보내주셔도 됩니다.
+          로 보내주셔도 됩니다. 보내신 분의 메일 주소와 내용은 답변하고 요청을
+          처리하는 데에만 씁니다.
         </p>
       </>
     ),
@@ -240,7 +270,7 @@ export default function PrivacyPage() {
         <h1 className="text-t8 font-bold text-foreground">
           개인정보 처리방침
         </h1>
-        <p className="mt-1 text-t4 text-muted-foreground">시행일 2026-09-03</p>
+        <p className="mt-1 text-t4 text-muted-foreground">시행일 2026-09-03 · 최종 수정 2027-01-02</p>
 
         <div className="mt-6 flex flex-col gap-6">
           {SECTIONS.map(({ title, body }) => (

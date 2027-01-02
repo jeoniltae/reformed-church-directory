@@ -1,6 +1,7 @@
 // sitemap에 실을 경로 목록 — 어느 화면을 검색에 내놓을지 한곳에서 정한다
 
 import { landingGroups, landingRegions } from "@/features/churches/landing";
+import { articlePath, getPublishedArticles } from "@/features/library/articles";
 import type { Church } from "@/types/church";
 
 /**
@@ -32,6 +33,7 @@ const STATIC_PATHS = [
   "/about",
   "/churches",
   "/denomination",
+  "/library",
   "/map",
   "/report",
   "/privacy",
@@ -43,12 +45,15 @@ const STATIC_PATHS = [
  * **랜딩은 `landing.ts`의 함수를 그대로 쓴다.** sitemap과 `generateStaticParams`가
  * 같은 출처를 보게 되어, 임계값 규칙이 한쪽에만 반영되는 일이 생기지 않는다.
  * 임계값 미만 지역은 여기에 없다 — 주소로는 열리지만 색인 대상은 아니다.
+ *
+ * 교회 서재는 **공개한 글만** 싣는다. 집필 중인 글은 주소가 404다.
  */
 export function indexablePaths(churches: Church[]): string[] {
   return [
     ...STATIC_PATHS,
     ...landingRegions(churches).map((region) => `/region/${region}`),
     ...landingGroups().map(({ slug }) => `/denomination/${slug}`),
+    ...getPublishedArticles().map(({ slug }) => articlePath(slug)),
     ...churches.map((church) => `/churches/${church.id}`),
   ];
 }

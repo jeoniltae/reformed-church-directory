@@ -80,15 +80,16 @@ export default async function ArticlePage({ params }: Props) {
           <SiteMark />
         </div>
 
-        <h1 className="mt-3 font-serif text-t8 font-extrabold break-keep text-foreground">
-          {article.title}
-        </h1>
-        <div className="flex items-center gap-3">
-          {article.official && (
-            <p className="text-t4 text-muted-foreground">{article.official}</p>
-          )}
+        {/* 제목이 두 줄이 되어도 버튼은 첫 줄에 맞춘다 */}
+        <div className="mt-3 flex items-start justify-between gap-2">
+          <h1 className="min-w-0 font-serif text-t8 font-extrabold break-keep text-foreground">
+            {article.title}
+          </h1>
           <ShareButton title={article.title} url={articleUrl(article.slug)} />
         </div>
+        {article.official && (
+          <p className="mt-1 text-t4 text-muted-foreground">{article.official}</p>
+        )}
 
         <ArticleBody markdown={intro} />
 

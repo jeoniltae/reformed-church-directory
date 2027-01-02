@@ -57,10 +57,14 @@ export function ShareButton({ title, url }: Props) {
       <button
         type="button"
         onClick={share}
-        className="-mr-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-t4 font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        // 44px 터치 영역이 제목 줄의 높이를 늘리지 않게 위아래를 당긴다
+        className="-my-2 -mr-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-t4 sm:-mr-2 font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <Icon aria-hidden className="size-4" />
-        {copied ? "링크 복사됨" : "공유"}
+        <Icon aria-hidden className="size-5 sm:size-4" />
+        {/* 좁은 화면에서는 글자까지 두면 제목이 두 줄로 밀린다 */}
+        <span className="sr-only sm:not-sr-only">
+          {copied ? "링크 복사됨" : "공유"}
+        </span>
       </button>
       <span role="status" className="sr-only">
         {copied ? "링크를 복사했습니다" : ""}

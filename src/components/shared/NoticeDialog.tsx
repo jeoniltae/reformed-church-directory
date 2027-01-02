@@ -94,6 +94,15 @@ export function NoticeDialog() {
         requestClose();
       }}
       /*
+        브라우저가 스스로 닫은 경우다. 퇴장 중에 Escape나 뒤로가기가 한 번 더 오면
+        `preventDefault()`가 듣지 않고 바로 닫혀 `animationend`가 오지 않는다 —
+        여기서 맞추지 않으면 **스크롤 잠금이 남는다**(2027-01-02 재현).
+        그사이 다시 열렸으면 건드리지 않는다.
+      */
+      onClose={(event) => {
+        if (!event.currentTarget.open) finishClose();
+      }}
+      /*
         퇴장이 끝나면 진짜로 닫는다.
 
         ⚠️ **두 가지를 걸러야 한다.** 이 핸들러에는 **자식의 계단 애니메이션**과

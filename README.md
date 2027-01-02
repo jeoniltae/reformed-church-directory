@@ -6,6 +6,7 @@
 
 - 교회 검색 · 지역별 · 교단별 목록 · 전국 지도
 - 교회 상세 — 주소 · 담임목사 · 전화 · 홈페이지 · 교단, 길찾기와 가까운 교회
+- 교회 서재 — 한국 교회의 교단을 근거 자료와 함께 소개하는 글
 - 정보 수정 · 등록 · 삭제 요청은 사이트의 [제보 화면](https://www.refchurch.kr/report)으로 받는다
 
 비영리로 운영하며 광고가 없다. 교회를 평가하거나 순위를 매기지 않는다.
@@ -77,23 +78,25 @@ npm run import:source                    # 위 입력을 합쳐 data/churches.js
 ## 디렉토리
 
 ```
-src/app/        라우트 — 홈 · /churches · /churches/[id] · /region · /denomination · /map · /report
-src/features/   기능별 묶음 — churches(조회·검색·지도) · reports(제보)
+src/app/        라우트 — 홈 · /churches · /churches/[id] · /region · /denomination · /map · /library · /report
+src/features/   기능별 묶음 — churches(조회·검색·지도) · reports(제보) · library(교회 서재)
 src/lib/        공용 유틸 · SEO(JSON-LD · sitemap · llms.txt)
 scripts/        데이터 정비 배치 — 앱 런타임과 분리돼 있다
-data/           앱이 읽는 유일한 데이터 소스와 그 입력 파일
+data/           앱이 읽는 교회 데이터와 그 입력 파일
+content/        교회 서재의 원고 — 쓰고 공개하는 방법은 content/README.md
 ```
 
 개발 결정의 배경과 지켜야 할 규칙은 [`CLAUDE.md`](CLAUDE.md)에 모아 두었다.
 
 ---
 
-## 라이선스 — 코드와 데이터가 다르다
+## 라이선스 — 코드와 데이터와 글이 다르다
 
 | 대상 | 조건 |
 |---|---|
 | **소스 코드** | [MIT](LICENSE) |
 | **`data/` 교회 데이터** | [CC BY-NC 4.0 + 추가 조건](data/LICENSE.md) — **MIT가 아니다** |
+| **`content/` 교회 서재의 글** | [CC BY-NC 4.0](content/LICENSE.md), 인용한 원문은 제외 — **MIT가 아니다** |
 
 **데이터를 코드와 같이 취급하지 않는 이유**는 그 안에 실재하는 교회와 목회자의
 연락처가 들어 있기 때문이다. 개척교회·소형교회는 대표번호가 담임목사 개인

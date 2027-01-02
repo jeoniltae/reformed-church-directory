@@ -10,6 +10,7 @@ import {
   churchesOfSynod,
   getArticles,
   getPublishedArticle,
+  getPublishedArticles,
   headingId,
   parseArticle,
   splitIntro,
@@ -47,6 +48,22 @@ describe("실제 원고", () => {
       articleProblems(a, KNOWN).map((problem) => `${a.slug}: ${problem}`),
     );
     expect(problems).toEqual([]);
+  });
+
+  // 같은 제목·설명이 둘이면 검색엔진이 어느 쪽을 보여 줄지 스스로 고른다
+  it("공개 글의 제목과 설명이 서로, 교단 화면과 겹치지 않는다", () => {
+    const published = getPublishedArticles();
+    const groups = getAllChurches().flatMap((c) => c.denominationGroup || []);
+    const titles = [
+      "교회 서재",
+      "교단으로 찾기",
+      ...new Set(groups.map((group) => `${group} 교회`)),
+      ...published.map(({ title }) => title),
+    ];
+    const descriptions = published.map(({ description }) => description);
+
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 });
 

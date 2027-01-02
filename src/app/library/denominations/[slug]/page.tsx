@@ -18,6 +18,7 @@ import { SiteMark } from "@/components/shared/SiteMark";
 import { getAllChurches } from "@/features/churches/data";
 import {
   articleOutline,
+  articlePath,
   churchesOfSynod,
   FACTS_TITLE,
   getPublishedArticle,
@@ -57,8 +58,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: articlePath(article.slug),
   });
 }
-
-const articlePath = (slug: string) => `/library/denominations/${slug}`;
 
 /** canonical·sitemap과 같은 `new URL()`로 만든다 — 한글 경로의 인코딩이 갈라지지 않게 */
 const articleUrl = (slug: string) =>

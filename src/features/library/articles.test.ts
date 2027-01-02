@@ -7,6 +7,7 @@ import {
   type Article,
   articleOutline,
   articleProblems,
+  articlesForChurches,
   churchesOfSynod,
   getArticles,
   getPublishedArticle,
@@ -246,5 +247,25 @@ describe("churchesOfSynod", () => {
     ] as Church[];
     expect(churchesOfSynod(churches, "고려").map((c) => c.name)).toEqual(["가"]);
     expect(churchesOfSynod(churches, "통합")).toEqual([]);
+  });
+});
+
+describe("articlesForChurches", () => {
+  it("그 교회들의 총회를 다루는 공개 글만 차례 순서로 고른다", () => {
+    const churches = [
+      { name: "가", denomination: "고신" },
+      { name: "나", denomination: "고려" },
+    ] as Church[];
+    const list = [
+      article({ slug: "2", shortName: "나", denominations: ["고려"] }),
+      article({ slug: "1", shortName: "가", denominations: ["고신", "고려"] }),
+      article({ slug: "집필 중", denominations: ["고신"], published: false }),
+      article({ slug: "다른 교단", denominations: ["합신"] }),
+      article({ slug: "서문", section: "preface" }),
+    ];
+    expect(articlesForChurches(churches, list).map((a) => a.slug)).toEqual([
+      "1",
+      "2",
+    ]);
   });
 });

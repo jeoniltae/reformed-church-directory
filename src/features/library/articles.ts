@@ -195,6 +195,25 @@ export function tableOfContents(
   })).filter((group) => group.articles.length > 0);
 }
 
+/** 글의 주소. 화면·sitemap·llms.txt가 함께 쓴다 */
+export function articlePath(slug: string): string {
+  return `/library/denominations/${slug}`;
+}
+
+/** 이 교회들이 속한 총회를 다루는 공개 글. 차례와 같은 순서다 */
+export function articlesForChurches(
+  churches: Church[],
+  list: Article[] = articles,
+): Article[] {
+  return tableOfContents(getPublishedArticles(list))
+    .flatMap((group) => group.articles)
+    .filter((article) =>
+      article.denominations.some(
+        (denomination) => churchesOfSynod(churches, denomination).length > 0,
+      ),
+    );
+}
+
 /** 첫 소제목 앞의 머리글을 뗀다. 글 화면이 그 사이에 연표를 넣는다 */
 export function splitIntro(body: string): { intro: string; rest: string } {
   const index = body.search(/^## /m);

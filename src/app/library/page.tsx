@@ -13,7 +13,7 @@ import {
 } from "@/components/shared/PageTransition";
 import { SiteMark } from "@/components/shared/SiteMark";
 import { buttonVariants } from "@/components/ui/button";
-import { getPublishedArticles } from "@/features/library/articles";
+import { articlePath, getPublishedArticles } from "@/features/library/articles";
 import { BookCover } from "@/features/library/components/BookCover";
 import { TableOfContents } from "@/features/library/components/TableOfContents";
 import { libraryFont } from "@/features/library/font";
@@ -67,7 +67,7 @@ export default function LibraryPage() {
             </p>
             {preface && (
               <Link
-                href={`/library/denominations/${preface.slug}`}
+                href={articlePath(preface.slug)}
                 transitionTypes={NAV_FORWARD}
                 className={cn(buttonVariants(), "mt-auto h-11 w-full")}
               >

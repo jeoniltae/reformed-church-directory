@@ -9,6 +9,7 @@ import { NAV_FORWARD } from "@/components/shared/PageTransition";
 import {
   type Article,
   type ArticleSection,
+  articlePath,
   tableOfContents,
 } from "@/features/library/articles";
 
@@ -49,7 +50,7 @@ function Row({ article }: { article: Article }) {
   }
   return (
     <Link
-      href={`/library/denominations/${article.slug}`}
+      href={articlePath(article.slug)}
       transitionTypes={NAV_FORWARD}
       className={`${ROW} rounded-lg outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted`}
     >

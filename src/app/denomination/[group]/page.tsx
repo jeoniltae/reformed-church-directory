@@ -4,7 +4,7 @@
 // 매핑표와 `기타`를 제외하는 이유는 `features/churches/landing.ts`에 있다.
 // 세그먼트를 ASCII로 두는 이유는 `app/region/[region]/page.tsx` 첫 주석에 있다.
 
-import { ChevronLeft, Info } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,6 +30,7 @@ import {
   landingGroups,
 } from "@/features/churches/landing";
 import { filterChurches } from "@/features/churches/search";
+import { articlePath, articlesForChurches } from "@/features/library/articles";
 import { decodeRouteParam } from "@/lib/church-utils";
 import { breadcrumbJsonLd, churchCollectionJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/site";
@@ -115,6 +116,8 @@ export default async function GroupLandingPage({
     .filter(({ count }) => count > 0)
     .sort((a, b) => b.count - a.count);
 
+  const articles = articlesForChurches(churches);
+
   const title = `${group} 교회`;
   const summary = groupSummary(group, churches);
 
@@ -166,6 +169,33 @@ export default async function GroupLandingPage({
 
         {content?.lead && (
           <p className="mt-3 text-t5 text-foreground">{content.lead}</p>
+        )}
+
+        {/* 교회 서재의 글. 공개한 글만 나온다 */}
+        {articles.length > 0 && (
+          <ul className="mt-4 flex flex-col gap-2">
+            {articles.map((article) => (
+              <li key={article.slug}>
+                <Link
+                  href={articlePath(article.slug)}
+                  transitionTypes={NAV_FORWARD}
+                  className="flex min-h-11 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-t4 font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <BookOpen
+                    aria-hidden
+                    className="size-4 shrink-0 text-primary"
+                  />
+                  <span className="min-w-0 flex-1 break-keep">
+                    {article.title}
+                  </span>
+                  <ChevronRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
 
         {/*

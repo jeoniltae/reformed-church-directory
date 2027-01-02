@@ -6,6 +6,7 @@ import { MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataNotice } from "@/components/shared/DataNotice";
+import { JsonLd } from "@/components/shared/JsonLd";
 import {
   NAV_FORWARD,
   PageTransition,
@@ -17,6 +18,7 @@ import { BookCover } from "@/features/library/components/BookCover";
 import { TableOfContents } from "@/features/library/components/TableOfContents";
 import { libraryFont } from "@/features/library/font";
 import { LIBRARY_TARGET } from "@/features/reports/report";
+import { breadcrumbJsonLd } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -97,6 +99,12 @@ export default function LibraryPage() {
         </div>
 
         <DataNotice />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "홈", path: "/" },
+            { name: "교회 서재", path: "/library" },
+          ])}
+        />
       </main>
     </PageTransition>
   );

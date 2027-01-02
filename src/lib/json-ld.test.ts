@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Church } from "@/types/church";
 import {
+  articleJsonLd,
   breadcrumbJsonLd,
   churchCollectionJsonLd,
   churchJsonLd,
@@ -98,6 +99,55 @@ describe("breadcrumbJsonLd", () => {
     ]).itemListElement;
     // 표기가 canonical과 어긋나면 같은 페이지를 가리키는 두 주소가 된다
     expect(crumb.item).toBe(`${SITE}/region/%EC%84%9C%EC%9A%B8`);
+  });
+});
+
+describe("articleJsonLd", () => {
+  const base = {
+    title: "고신 교단의 역사와 신앙고백",
+    description: "고신을 소개합니다.",
+    path: "/library/denominations/고신",
+    official: "대한예수교장로회 고신총회",
+    sources: [{ title: "고신총회, 총회규칙", url: "http://kosin.org/a" }],
+    publishedAt: "2027-01-01",
+    updatedAt: null,
+  };
+
+  it("화면과 같은 제목·설명·날짜·근거를 담는다", () => {
+    expect(articleJsonLd(base)).toMatchObject({
+      "@type": "Article",
+      headline: base.title,
+      description: base.description,
+      datePublished: "2027-01-01",
+      about: { name: base.official },
+      citation: [{ name: "고신총회, 총회규칙", url: "http://kosin.org/a" }],
+    });
+  });
+
+  it("주소는 canonical과 같은 percent-encoding으로 나간다", () => {
+    expect(articleJsonLd(base).url).toBe(
+      `${SITE}/library/denominations/%EA%B3%A0%EC%8B%A0`,
+    );
+  });
+
+  it("글쓴이와 발행인은 사이트다 — 개인 이름을 적지 않는다", () => {
+    const { author, publisher } = articleJsonLd(base);
+    expect(author).toMatchObject({
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+    });
+    expect(publisher).toEqual(author);
+  });
+
+  it("고친 날이 있을 때만 dateModified를 넣는다", () => {
+    expect(articleJsonLd(base)).not.toHaveProperty("dateModified");
+    expect(
+      articleJsonLd({ ...base, updatedAt: "2027-03-01" }),
+    ).toHaveProperty("dateModified", "2027-03-01");
+  });
+
+  it("서문처럼 총회가 없는 글에는 about이 없다", () => {
+    expect(articleJsonLd({ ...base, official: "" })).not.toHaveProperty("about");
   });
 });
 

@@ -16,12 +16,13 @@ import {
   INITIAL_REPORT_STATE,
   isReportKind,
   KIND_REGISTER,
+  LIBRARY_TARGET,
   REPORT_KINDS,
   SOURCE_MAX,
 } from "../report";
 
 // 상세 페이지에서 `?church=`로, `/churches` 목록 끝에서 `?kind=`로,
-// 교회 서재의 글에서 `?kind=`와 `?article=`로 넘어온다.
+// 교회 서재의 첫 화면과 글에서 `?kind=`와 `?article=`로 넘어온다.
 // 목록 화면과 같은 이유로 URL을 외부 저장소처럼 읽는다 — searchParams를 받으면
 // 라우트가 Dynamic이 된다.
 const subscribeToNothing = () => () => {};
@@ -54,7 +55,10 @@ export function ReportForm({ articles }: Props) {
   // 목록에 없는 값은 무시한다. 교회와 함께 오면 교회가 대상이다
   const article = churchId
     ? undefined
-    : articles.find(({ slug }) => slug === urlArticle);
+    : urlArticle === LIBRARY_TARGET
+      ? { slug: LIBRARY_TARGET, title: LIBRARY_TARGET }
+      : articles.find(({ slug }) => slug === urlArticle);
+  const isLibrary = article?.slug === LIBRARY_TARGET;
   /**
    * 제보 유형. `?kind=`가 있으면 그것으로 시작한다.
    *
@@ -160,7 +164,9 @@ export function ReportForm({ articles }: Props) {
 
       {article && (
         <div className="rounded-lg border border-primary bg-card px-3.5 py-3">
-          <p className="text-t4 text-muted-foreground">의견을 보낼 글</p>
+          <p className="text-t4 text-muted-foreground">
+            {isLibrary ? "의견을 보낼 곳" : "의견을 보낼 글"}
+          </p>
           <p className="mt-0.5 text-t5 font-semibold break-keep text-foreground">
             {article.title}
           </p>
@@ -209,7 +215,7 @@ export function ReportForm({ articles }: Props) {
           - `bg-primary` 채움 — 이 화면의 brand-solid는 `보내기` 버튼 하나다
           - `destructive` — 경고가 아니라 안내다. 붉은색은 오류로 읽힌다
         */}
-        {/* 글에 대한 의견에는 교회 수록 안내가 필요 없다. 등록 요청으로 바꾸면 보인다 */}
+        {/* 서재와 글에 대한 의견에는 교회 수록 안내가 필요 없다. 등록 요청으로 바꾸면 보인다 */}
         {(!article || kind === KIND_REGISTER) && (
           <div className="flex gap-2 rounded-r-lg border-l-2 border-primary bg-card px-3 py-2.5">
             <Info
@@ -270,9 +276,11 @@ export function ReportForm({ articles }: Props) {
           value={body}
           onChange={(event) => setBody(event.target.value)}
           placeholder={
-            article
-              ? "예) 이 대목을 더 자세히 알고 싶습니다."
-              : "예) 전화번호가 031-123-4567로 바뀌었습니다."
+            isLibrary
+              ? "예) ○○ 교단도 소개해 주세요."
+              : article
+                ? "예) 이 대목을 더 자세히 알고 싶습니다."
+                : "예) 전화번호가 031-123-4567로 바뀌었습니다."
           }
           className="field-sizing-fixed text-t5"
         />

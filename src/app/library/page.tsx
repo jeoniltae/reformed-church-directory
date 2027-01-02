@@ -16,6 +16,7 @@ import { getPublishedArticles } from "@/features/library/articles";
 import { BookCover } from "@/features/library/components/BookCover";
 import { TableOfContents } from "@/features/library/components/TableOfContents";
 import { libraryFont } from "@/features/library/font";
+import { LIBRARY_TARGET } from "@/features/reports/report";
 import { pageMetadata } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +87,7 @@ export default function LibraryPage() {
             더 알고 싶은 교단이 있나요?
           </p>
           <Link
-            href={`/report?kind=${encodeURIComponent("기타")}`}
+            href={`/report?kind=${encodeURIComponent("기타")}&article=${encodeURIComponent(LIBRARY_TARGET)}`}
             transitionTypes={NAV_FORWARD}
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-t4 font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >

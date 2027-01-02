@@ -8,6 +8,7 @@ import {
   clean,
   countGraphemes,
   isReportKind,
+  LIBRARY_TARGET,
   REPORT_KINDS,
   type ReportInput,
   validateReport,
@@ -129,6 +130,14 @@ describe("buildIssue", () => {
     );
     expect(issue.title).toBe("[기타] 글: 고신");
     expect(issue.body).toContain("**대상**: 글: 고신");
+  });
+
+  it("서재 첫 화면의 제안은 글이 아니라 교회 서재로 적는다", () => {
+    const issue = buildIssue(
+      input({ churchId: "", kind: "기타", article: LIBRARY_TARGET }),
+    );
+    expect(issue.title).toBe("[기타] 교회 서재");
+    expect(issue.body).toContain("**대상**: 교회 서재");
   });
 
   it("본문에 유형·대상·출처·내용이 모두 들어간다", () => {

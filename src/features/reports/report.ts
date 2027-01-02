@@ -34,7 +34,7 @@ export type ReportKind = (typeof REPORT_KINDS)[number];
 export interface ReportInput {
   /** 상세 페이지에서 넘어오면 채워진다. 홈에서 바로 오면 빈 값이다 */
   churchId: string;
-  /** 교회 서재의 글에서 넘어오면 채워진다. 글의 slug다 */
+  /** 교회 서재에서 넘어오면 채워진다. 글의 slug이거나 `LIBRARY_TARGET`이다 */
   article?: string;
   kind: string;
   body: string;
@@ -48,6 +48,11 @@ export const BODY_MAX = 1000;
 export const SOURCE_MAX = 200;
 /** 글 이름(slug) 상한. 가장 긴 slug가 20자 남짓이다 */
 export const ARTICLE_MAX = 50;
+/**
+ * 서재 첫 화면의 `제안하기`가 `?article=`로 넘기는 값. 특정 글이 아니라 서재에 대한 의견이다.
+ * slug에는 빈칸이 없어 글과 겹치지 않는다.
+ */
+export const LIBRARY_TARGET = "교회 서재";
 
 /**
  * 자소 단위로 센다.
@@ -145,7 +150,9 @@ export function buildIssue(input: ReportInput): Issue {
   const kind = clean(input.kind);
   const churchId = clean(input.churchId);
   const article = clean(input.article ?? "");
-  const target = churchId || (article && `글: ${article}`);
+  const target =
+    churchId ||
+    (article && article !== LIBRARY_TARGET ? `글: ${article}` : article);
   const body = clean(input.body);
   const source = clean(input.source);
 

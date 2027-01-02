@@ -32,6 +32,8 @@ export const BRAND_BACKGROUND = "#f9fcff";
  */
 export const REPO_URL = "https://github.com/jeoniltae/reformed-church-directory";
 export const DATA_LICENSE_URL = `${REPO_URL}/blob/main/data/LICENSE.md`;
+/** 교회 서재 글의 이용 조건. 데이터와 달리 추가 조건이 없다 */
+export const ARTICLE_LICENSE_URL = `${REPO_URL}/blob/main/content/LICENSE.md`;
 
 /**
  * 문의용 별칭 주소.
